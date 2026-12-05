@@ -4,7 +4,7 @@ Static workshop website for GitHub Pages. The three main areas are **Basics**, *
 
 ## Pages
 
-- `index.html`: Introduction is an 11-slide deck (`deck.css`, `deck.js`): concepts on the left, the same example panel on the right for the grid world or the Apple case (switch above the slide); exact grid values (γ 0.92, no slip) and a Q-table trained with `asset_agent.py` defaults are hard-coded in `deck.js`. Then the interactive grid world, with training and diagnostics below the four live Q-learning boards and a separate frozen-policy evaluation page.
+- `index.html`: opens in slide view on a welcome slide (→ start, ↑/↓ or PageDown/PageUp/Space slides, M menu sidebar with the interactive grid-world pages, F full screen); the menu switches to the website view. The Introduction is an 11-slide deck (`deck.css`, `deck.js`): concepts on the left, the same example panel on the right for the grid world or the Apple case (switch above the slide); exact grid values (γ 0.92, no slip) and a Q-table trained with `asset_agent.py` defaults are hard-coded in `deck.js`. Then the interactive grid world, with training and diagnostics below the four live Q-learning boards and a separate frozen-policy evaluation page.
 - `finance.html`: Apple, Microsoft, and SPY/TLT/cash scenarios. Each uses Introduction, Environment, Q-learning, and Evaluation. Finance Q-learning shows one state-action panel with the current policy and all action values, followed by a playback readout, progressive guided updates, and expandable training diagnostics.
 - `finance-boards.js`: renders the finance state-action panel from live Python snapshots and provides one-week and ten-week playback controls.
 - `coding.html`: two views in the Basics layout. **Libraries**: where each library sits in an RL project, then NumPy, pandas, Matplotlib (workshop stack) and Gymnasium, PyTorch, Stable-Baselines3 (deep RL stack), each with key functions and a copyable example. **Notebooks** (`coding.html#notebooks`): how to run in Colab, the guided and completed Apple notebooks, further examples and data. `coding.js` drives views, library selectors and copy buttons.
@@ -35,3 +35,5 @@ The Apple normalized weekly data are from Plotly's bundled 2018–19 stock examp
 ## Contributors
 
 Kai designed and implemented the finance case study, Python agent, datasets, and notebooks. Jakob's workshop team integrated the scenarios with the site's navigation and teaching flow. A GitHub profile can be linked here when Kai provides the preferred handle.
+
+CSS/JS links in `index.html` carry `?v=…`; bump it after changing those files so browsers don't serve a cached old version.
