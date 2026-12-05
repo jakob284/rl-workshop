@@ -672,7 +672,7 @@ function setView(index) {
   document.querySelectorAll("[data-view-panel]").forEach(panel => panel.classList.toggle("active", Number(panel.dataset.viewPanel) === activeView));
   document.querySelectorAll(".basics-nav [data-view]").forEach(button => button.classList.toggle("active", Number(button.dataset.view) === activeView));
   document.getElementById("view-position").textContent = `${activeView + 1} / 4`;
-  document.getElementById("previous-view").disabled = activeView === 0;
+  document.getElementById("previous-view").disabled = activeView === 0 && dkIndex === 0;
   document.getElementById("next-view").disabled = activeView === 3;
   window.scrollTo({ top: 0, behavior: "instant" });
 }
@@ -714,8 +714,8 @@ document.getElementById("evaluate-grid").addEventListener("click", () => {
   document.getElementById("evaluation-status").textContent = `Evaluated the frozen Q-table after ${episodeCount} training episodes. No Q-values were updated.`;
   evaluationCurrent = true;
 });
-document.getElementById("previous-view").addEventListener("click", () => setView(activeView - 1));
-document.getElementById("next-view").addEventListener("click", () => setView(activeView + 1));
+document.getElementById("previous-view").addEventListener("click", () => { if (!(activeView === 0 && deckMove(-1))) setView(activeView - 1); });
+document.getElementById("next-view").addEventListener("click", () => { if (!(activeView === 0 && deckMove(1))) setView(activeView + 1); });
 document.getElementById("defaults").addEventListener("click", () => {
   [["alpha",.3],["gamma",.92],["epsilon",.2],["slip",0]].forEach(([id,v]) => { document.getElementById(id).value = v; document.getElementById(id).dispatchEvent(new Event("input")); }); resetLearning();
 });
