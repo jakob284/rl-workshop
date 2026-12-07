@@ -10,30 +10,30 @@
 .dk-stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
 .dk-slide { position: absolute; inset: 0; display: none; grid-template-rows: auto 1fr auto; padding: 44px 56px 22px; border-top: 5px solid var(--mint-dark); border: 1px solid var(--line); border-top: 5px solid var(--mint-dark); background: var(--white); }
 .dk-slide.on { display: grid; }
-.dk-slide header h2 { margin: 0; font: 700 50px/1.1 Inter, ui-sans-serif, sans-serif; letter-spacing: -.02em; }
-.dk-slide header p { margin: 10px 0 0; color: var(--muted); font-size: 25px; }
-.dk-body { margin-top: 30px; display: grid; grid-template-columns: minmax(0, 1fr) 680px; gap: 48px; min-height: 0; }
+.dk-slide header h2 { margin: 0; font: 600 38px/1.15 Inter, ui-sans-serif, sans-serif; letter-spacing: -.01em; }
+.dk-slide header p { margin: 8px 0 0; color: var(--muted); font-size: 21px; }
+.dk-body { margin-top: 26px; display: grid; grid-template-columns: minmax(0, 1fr) 680px; gap: 48px; min-height: 0; }
 .dk-slide footer { padding: 0; border: 0; display: flex; justify-content: space-between; color: var(--muted); font-size: 16px; }
 .dk-list { margin: 0; padding: 0; list-style: none; }
-.dk-list li, .dk-steps li { position: relative; margin: 0 0 14px; padding-left: 26px; color: #2f4246; font-size: 29px; line-height: 1.38; }
-.dk-list li::before { content: ""; position: absolute; left: 0; top: 16px; width: 10px; height: 10px; border-radius: 50%; background: var(--mint-dark); }
+.dk-list li, .dk-steps li { position: relative; margin: 0 0 14px; padding-left: 26px; color: #2f4246; font-size: 23px; line-height: 1.42; }
+.dk-list li::before { content: ""; position: absolute; left: 2px; top: 13px; width: 7px; height: 7px; border-radius: 50%; background: var(--mint-dark); }
 .dk-steps { margin: 0; padding: 0; list-style: none; counter-reset: st; }
 .dk-steps li { counter-increment: st; padding-left: 58px; margin-bottom: 30px; }
 .dk-steps li::before { content: counter(st); position: absolute; left: 0; top: 0; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--mint-dark); border-radius: 50%; color: var(--mint-dark); font-size: 18px; font-weight: 850; }
-.dk-formula { margin-top: 22px; padding: 20px 24px; border: 1px solid var(--mint-dark); background: #f7fbf9; }
-.dk-math { font: 500 36px/1.35 Georgia, serif; color: var(--ink); }
-.dk-terms { margin: 16px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px; font-size: 22px; }
-.dk-terms dt { font: 600 23px Georgia, serif; color: var(--mint-dark); }
+.dk-formula { margin-top: 20px; padding: 6px 0 6px 22px; border-left: 3px solid var(--mint-dark); }
+.dk-math { font: 400 29px/1.5 "STIX Two Math", "Cambria Math", "Latin Modern Math", "Times New Roman", serif; color: var(--ink); }
+.dk-terms { margin: 12px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 5px 18px; font-size: 18px; }
+.dk-terms dt { font: 400 19px "STIX Two Math", "Cambria Math", "Latin Modern Math", "Times New Roman", serif; color: var(--mint-dark); }
 .dk-terms dd { margin: 0; color: #425356; }
 .dk-ex { padding: 22px 26px; border: 1px solid var(--line); background: #fbfaf6; overflow: hidden; }
-.dk-ex-head { margin-bottom: 16px; color: var(--mint-dark); font-size: 15px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
-.dk-ex .dk-formula { margin-top: 14px; padding: 14px 18px; }
-.dk-ex .dk-math { font-size: 27px; }
-.dk-ex .dk-terms { font-size: 19px; } .dk-ex .dk-terms dt { font-size: 19px; }
-.dk-facts { margin: 14px 0 0; display: grid; grid-template-columns: 190px 1fr; gap: 10px 16px; font-size: 22px; line-height: 1.35; }
-.dk-facts dt { color: var(--muted); font-weight: 700; }
+.dk-ex-head { margin-bottom: 16px; color: var(--mint-dark); font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.dk-ex .dk-formula { margin-top: 14px; padding: 4px 0 4px 18px; }
+.dk-ex .dk-math { font-size: 24px; }
+.dk-ex .dk-terms { font-size: 16px; } .dk-ex .dk-terms dt { font-size: 17px; }
+.dk-facts { margin: 14px 0 0; display: grid; grid-template-columns: 170px 1fr; gap: 8px 16px; font-size: 18px; line-height: 1.4; }
+.dk-facts dt { color: var(--muted); font-weight: 600; }
 .dk-facts dd { margin: 0; color: var(--ink); }
-.dk-note { margin: 14px 0 0; color: var(--muted); font-size: 19px; line-height: 1.4; }
+.dk-note { margin: 12px 0 0; color: var(--muted); font-size: 16px; line-height: 1.45; }
 .dk[data-ex="grid"] .dk-fin, .dk[data-ex="fin"] .dk-grid { display: none; }
 /* boards: grid world 5×5 and finance 4×3 use the same tile look */
 .dk-board { display: grid; grid-template-columns: repeat(5, 70px); gap: 6px; }
@@ -61,8 +61,8 @@
 .dk-lead { margin: 22px 0 56px; color: var(--muted); font-size: 32px; }
 .dk-keys { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; color: #425356; font-size: 24px; }
 kbd { display: inline-block; min-width: 40px; padding: 3px 10px; border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 8px; background: var(--white); color: var(--ink); font: 700 20px Inter, ui-sans-serif, sans-serif; text-align: center; }
-.dk-slide.on { animation: dk-in .35s ease; }
-@keyframes dk-in { from { opacity: 0; transform: translateY(18px); } }
+.dk-slide.on { animation: dk-in .25s ease; }
+@keyframes dk-in { from { opacity: 0; } }
 /* slide view: the deck fills the window, site chrome hidden */
 body.present { overflow: hidden; }
 body.present .topbar, body.present .basics-nav, body.present .view-controls, body.present > footer, body.present .dk-bar { display: none; }
@@ -88,7 +88,7 @@ body.present .dk-dots { position: fixed; z-index: 30; right: 18px; top: 50%; tra
 .dk-toc button { width: 100%; padding: 5px 4px; border: 0; background: none; color: var(--ink); font: 500 13px Inter, ui-sans-serif, sans-serif; text-align: left; cursor: pointer; }
 .dk-toc button.active { color: var(--mint-dark); font-weight: 800; }
 /* backup slides: tables */
-.dk-table { width: 100%; border-collapse: collapse; font-size: 21px; }
+.dk-table { width: 100%; border-collapse: collapse; font-size: 18px; }
 .dk-table th { padding: 0 10px 8px 0; border-bottom: 1px solid var(--ink); color: var(--muted); font-size: 16px; font-weight: 700; text-align: left; }
 .dk-table td { padding: 10px 10px 10px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .dk-table td.best { color: var(--mint-dark); font-weight: 850; }
@@ -96,9 +96,9 @@ body.present .dk-dots { position: fixed; z-index: 30; right: 18px; top: 50%; tra
 .dk-formula + .dk-list { margin-top: 16px; }
 /* step slides: one left panel and one environment view per step */
 .dk-st { display: none; }
-.dk-st.on { display: block; animation: dk-in .3s ease; }
-.dk-st-h { margin: 0 0 18px; color: var(--mint-dark); font-size: 17px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
-.dk-cap { margin: 16px 0 0; color: var(--ink); font-size: 21px; line-height: 1.4; }
+.dk-st.on { display: block; }
+
+.dk-cap { margin: 14px 0 0; color: #2f4246; font-size: 18px; line-height: 1.45; }
 .dk-board > .mk-agent, .dk-fboard > .mk-agent { background: rgba(255,184,77,.30); box-shadow: inset 0 0 0 3px var(--amber); }
 .dk-board > .mk-next, .dk-fboard > .mk-next { background: rgba(100,230,189,.40); box-shadow: inset 0 0 0 3px var(--mint-dark); }
 .dk-board > .mk-cand, .dk-fboard > .mk-cand { background: #f7fbf9; box-shadow: inset 0 0 0 2px var(--mint-dark); border-style: dashed; }
@@ -106,8 +106,6 @@ body.present .dk-dots { position: fixed; z-index: 30; right: 18px; top: 50%; tra
 .mk-l { font-size: 14px; line-height: 1.15; font-weight: 800; }
 .dk-fboard .mk-l { font-size: 15px; }
 /* step slides: slightly smaller text */
-.dk-st .dk-list li { font-size: 25px; margin-bottom: 10px; }
-.dk-st .dk-math { font-size: 31px; }
 /* Q boards: four values per cell (grid), three per state (finance) */
 .dk-board > .qc { position: relative; display: block; font-size: 12px; }
 .qc span { position: absolute; font-weight: 700; color: var(--muted); }
@@ -123,3 +121,14 @@ body.present .dk-dots { position: fixed; z-index: 30; right: 18px; top: 50%; tra
 .dk-board.sm { grid-template-columns: repeat(5, 56px); gap: 5px; }
 .dk-board.sm > div { height: 56px; font-size: 16px; }
 .dk-board.sm .mk-l { font-size: 12px; }
+/* step slides, left side: sliding panels, content builds up within a panel */
+.dk-left { position: relative; overflow: hidden; }
+.dk-track { display: flex; height: 100%; transition: transform .45s ease; }
+.dk-panel { flex: 0 0 100%; min-width: 0; padding-right: 6px; }
+.dk-panel-h { margin: 0 0 16px; font: 600 24px/1.25 Inter, ui-sans-serif, sans-serif; color: var(--ink); }
+.dk-left [data-s].hid { display: none; }
+.dk-left [data-s] { animation: dk-in .3s ease; }
+.dk-pdots { position: absolute; left: 0; bottom: 4px; display: flex; gap: 10px; }
+.dk-pdots i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--mint-dark); }
+.dk-pdots i.on { background: var(--mint-dark); }
+@media (prefers-reduced-motion: reduce) { .dk-track { transition: none; } .dk-slide.on, .dk-left [data-s] { animation: none; } }

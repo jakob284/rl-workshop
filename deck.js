@@ -4,14 +4,23 @@ const DK = document.querySelector(".dk");
 const DK_SLIDES = [...document.querySelectorAll(".dk-slide")];  // [0] is the welcome slide
 const DK_LAST = DK_SLIDES.length - 1;
 let dkIndex = 0, dkStep = 0;
-const dkSteps = i => DK_SLIDES[i].querySelectorAll(".dk-left > .dk-st").length || 1;
+const dkSteps = i => DK_SLIDES[i].querySelectorAll(".dk-ex > .dk-st").length || 1;
 
 // step < 0 opens the slide on its last step (used when moving backwards).
 function dkShow(i, step = 0) {
   dkIndex = Math.max(0, Math.min(DK_LAST, i));
   dkStep = step < 0 ? dkSteps(dkIndex) - 1 : step;
   DK_SLIDES.forEach((s, j) => s.classList.toggle("on", j === dkIndex));
-  DK_SLIDES[dkIndex].querySelectorAll(".dk-st").forEach(e => e.classList.toggle("on", +e.dataset.s === dkStep));
+  const sl = DK_SLIDES[dkIndex];
+  sl.querySelectorAll(".dk-st").forEach(e => e.classList.toggle("on", +e.dataset.s === dkStep));
+  // Left track: show the panel holding this step; inside it, everything up to this step stays visible.
+  sl.querySelectorAll(".dk-left [data-s]").forEach(e => e.classList.toggle("hid", +e.dataset.s > dkStep));
+  const panels = [...sl.querySelectorAll(".dk-panel")];
+  if (panels.length) {
+    const p = panels.filter(x => +x.dataset.first <= dkStep).length - 1;
+    sl.querySelector(".dk-track").style.transform = `translateX(${-100 * p}%)`;
+    sl.querySelectorAll(".dk-pdots i").forEach((d, j) => d.classList.toggle("on", j === p));
+  }
   document.querySelectorAll(".dk-dots button, .dk-toc button").forEach(b => b.classList.toggle("active", +b.dataset.i === dkIndex));
   document.getElementById("previous-view").disabled = dkIndex === 0 && dkStep === 0;
   const n = dkSteps(dkIndex);
