@@ -20,6 +20,23 @@ function dkShow(i, step = 0) {
     const p = panels.filter(x => +x.dataset.first <= dkStep).length - 1;
     sl.querySelector(".dk-track").style.transform = `translateX(${-100 * p}%)`;
     sl.querySelectorAll(".dk-pdots i").forEach((d, j) => d.classList.toggle("on", j === p));
+    // Right side: the board shows this step; below it, the descriptions of all steps of this panel so far.
+    const first = +panels[p].dataset.first, steps = [...sl.querySelectorAll(".dk-ex > .dk-st")];
+    const cur = steps.find(e => +e.dataset.s === dkStep);
+    ["dk-grid", "dk-fin"].forEach(t => {
+      const box = cur && cur.querySelector(`:scope > .${t}`);
+      if (!box) return;
+      box.querySelector(".dk-acc")?.remove();
+      const acc = document.createElement("div");
+      acc.className = "dk-acc";
+      steps.filter(e => +e.dataset.s >= first && +e.dataset.s <= dkStep).forEach(e => {
+        const item = document.createElement("div");
+        item.className = +e.dataset.s === dkStep ? "dk-acc-i now" : "dk-acc-i";
+        e.querySelectorAll(`:scope > .${t} > :not(.dk-board):not(.dk-fboard):not(.dk-acc)`).forEach(d => item.appendChild(d.cloneNode(true)));
+        acc.appendChild(item);
+      });
+      box.appendChild(acc);
+    });
   }
   document.querySelectorAll(".dk-dots button, .dk-toc button").forEach(b => b.classList.toggle("active", +b.dataset.i === dkIndex));
   document.getElementById("previous-view").disabled = dkIndex === 0 && dkStep === 0;

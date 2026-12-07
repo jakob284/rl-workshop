@@ -115,8 +115,8 @@ body.present .dk-dots { position: fixed; z-index: 30; right: 18px; top: 50%; tra
 .dk-board > .qc:has(.qb) { background: #f0ede4; }
 .dk-fboard > .fq { display: grid; gap: 0; place-items: stretch; height: auto; padding: 4px 6px; font-size: 13px; font-weight: 650; color: var(--muted); text-align: left; }
 .fq span.qb { background: rgba(100,230,189,.25); border-radius: 4px; }
-.dk-board[data-board="q"], .dk-board[data-board="qbest"] { grid-template-columns: repeat(5, 90px); }
-.dk-board[data-board="q"] > div, .dk-board[data-board="qbest"] > div { height: 90px; }
+.dk-board[data-board="q"], .dk-board[data-board="qbest"] { grid-template-columns: repeat(5, 84px); }
+.dk-board[data-board="q"] > div, .dk-board[data-board="qbest"] > div { height: 84px; }
 .dk-board > .qc { font-size: 14px; }
 .dk-board.sm { grid-template-columns: repeat(5, 56px); gap: 5px; }
 .dk-board.sm > div { height: 56px; font-size: 16px; }
@@ -132,3 +132,9 @@ body.present .dk-dots { position: fixed; z-index: 30; right: 18px; top: 50%; tra
 .dk-pdots i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--mint-dark); }
 .dk-pdots i.on { background: var(--mint-dark); }
 @media (prefers-reduced-motion: reduce) { .dk-track { transition: none; } .dk-slide.on, .dk-left [data-s] { animation: none; } }
+/* step slides, right side: descriptions accumulate below the board within a panel */
+.dk-ex > .dk-st > div > :not(.dk-board):not(.dk-fboard):not(.dk-acc) { display: none; }
+.dk-acc-i { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.dk-acc-i:first-child { border-top: 0; padding-top: 0; }
+.dk-acc-i:not(.now) { opacity: .55; }
+.dk-acc-i > :first-child { margin-top: 0; }
