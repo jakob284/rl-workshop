@@ -138,3 +138,8 @@ body.present .dk-dots { position: fixed; z-index: 30; right: 18px; top: 50%; tra
 .dk-acc-i:first-child { border-top: 0; padding-top: 0; }
 .dk-acc-i:not(.now) { opacity: .55; }
 .dk-acc-i > :first-child { margin-top: 0; }
+.dk-fboard.sm { grid-template-columns: 140px repeat(3, 96px); gap: 5px; }
+.dk-fboard.sm > div { height: 46px; font-size: 16px; }
+.dk-fboard.sm > .lab { font-size: 14px; }
+.dk-fboard.sm .mk-l { font-size: 13px; }
+.dk-panel .dk-note + .dk-list { margin-top: 18px; }
