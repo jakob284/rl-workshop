@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Interactive introduction to reinforcement learning and Q-learning">
   <title>Reinforcement Learning Workshop</title>
-  <link rel="stylesheet" href="styles.css?v=20261205b">
+  <link rel="stylesheet" href="styles.css?v=20261207e">
   <link rel="stylesheet" href="deck.css?v=20261205b">
 </head>
 <body>
@@ -114,7 +114,7 @@
           <div id="policy-grid" class="grid compact-grid" aria-label="Policy board"></div>
         </article>
         <article class="board-panel">
-          <div class="board-title"><span>02</span><div><h3>Greedy value estimate</h3><p id="value-caption">V̂<sub>g</sub>(s) = max<sub>a</sub> Q(s,a), derived from panel 03</p></div></div>
+          <div class="board-title"><span>02</span><div><h3 id="value-heading">Greedy value estimate</h3><p id="value-caption">V̂<sub>g</sub>(s) = max<sub>a</sub> Q(s,a), derived from panel 03</p></div></div>
           <div id="value-grid" class="grid compact-grid" aria-label="State value board"></div>
         </article>
         <article class="board-panel">
@@ -124,6 +124,7 @@
         <article class="board-panel agent-panel">
           <div class="board-title"><span>04</span><div><h3 id="agent-heading">Observed trajectory</h3><p id="agent-caption">Current state, transition, reward, and visited path</p></div></div>
           <div id="agent-grid" class="grid compact-grid" aria-label="Live agent board"></div>
+          <table class="model-table" id="model-table" hidden></table>
         </article>
       </div>
 
@@ -151,6 +152,9 @@
           <button class="button small" id="one-sweep">One sweep</button>
           <button class="button small" id="run-convergence">Run to convergence</button>
           <button class="button small ghost" id="reset-planning">Reset</button>
+          <span class="console-label">Slip (both views)</span>
+          <button class="button small ghost" data-slip="0">0%</button>
+          <button class="button small ghost" data-slip="0.2">20%</button>
         </div>
         <div class="transition-readout" aria-live="polite">
           <div><small>Sweep k</small><strong id="plan-sweep">0</strong></div>
@@ -166,6 +170,12 @@
           <p>Each sweep applies Q<sub>k+1</sub>(s,a) = E[R<sub>t+1</sub> + γ max<sub>a′</sub> Q<sub>k</sub>(S<sub>t+1</sub>,a′)] to all 80 state-action pairs, using only Q<sub>k</sub>. The change shrinks at least by the factor γ per sweep, so the values converge to Q*.</p>
           <p class="convergence-legend"><span><i class="solid"></i> Δ<sub>k</sub> = max |Q<sub>k</sub> − Q<sub>k−1</sub>|</span><span><i class="dashed"></i> bound Δ<sub>1</sub>γ<sup>k−1</sup></span></p>
           <p class="convergence-model" id="plan-model"></p>
+          <table class="contrast-table"><thead><tr><th></th><th>Bellman · this view</th><th>Q-learning</th></tr></thead><tbody>
+            <tr><th>Knows</th><td>the model p(s′, r | s, a)</td><td>only observed steps</td></tr>
+            <tr><th>Per update</th><td>all 80 state-action pairs</td><td>one pair</td></tr>
+            <tr><th>Settings</th><td>γ</td><td>α, γ, ε</td></tr>
+            <tr><th>Until done</th><td>10 sweeps (28 with 20% slip)</td><td>thousands of steps</td></tr>
+          </tbody></table>
         </div>
         <svg id="convergence-chart" viewBox="0 0 520 200" role="img" aria-label="Maximum change per sweep on a log scale"></svg>
       </article>
@@ -247,6 +257,6 @@
   <footer><strong>Reinforcement Learning Workshop</strong><span>Interactive teaching environment</span></footer>
 
   <script src="deck.js?v=20261205b"></script>
-  <script src="app.js?v=20261205b"></script>
+  <script src="app.js?v=20261207e"></script>
 </body>
 </html>

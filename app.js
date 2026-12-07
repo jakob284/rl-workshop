@@ -33,7 +33,7 @@ let randomState = 934775;
 let evaluationCurrent = false;
 let mode = "qlearning";
 let qPlan = Array.from({ length: N }, () => Array(4).fill(0));
-let planSweep = 0, planDeltas = [], planChanges = null, planTimer = null;
+let planSweep = 0, planDeltas = [], planChanges = null, planTimer = null, planWave = new Set();
 const PLAN_TOL = 1e-6;
 
 function clearEvaluation() {
@@ -164,6 +164,7 @@ function bellmanBackup(q, s, a) {
 function bellmanSweep(q) {
   const next = q.map(row => row.slice());
   let delta = 0, changes = 0;
+  const wave = new Set();
   for (let s = 0; s < N; s++) {
     if (!isDecision(s)) continue;
     for (let a = 0; a < 4; a++) {
@@ -171,12 +172,13 @@ function bellmanSweep(q) {
       delta = Math.max(delta, Math.abs(next[s][a] - q[s][a]));
     }
     if (greedyActions(next[s])[0] !== greedyActions(q[s])[0]) changes++;
+    if (greedyActions(next[s]).join() !== greedyActions(q[s]).join()) wave.add(s);
   }
-  return { next, delta, changes };
+  return { next, delta, changes, wave };
 }
 
 function applySweep(result) {
-  qPlan = result.next; planSweep++; planDeltas.push(result.delta); planChanges = result.changes;
+  qPlan = result.next; planSweep++; planDeltas.push(result.delta); planChanges = result.changes; planWave = result.wave;
 }
 
 function planConverged() { return planSweep > 0 && planDeltas[planDeltas.length - 1] < PLAN_TOL; }
@@ -190,7 +192,7 @@ function resetPlanning() {
   stopPlanTimer();
   if (guided && guided.kind === "bellman") closeGuided();
   qPlan = Array.from({ length: N }, () => Array(4).fill(0));
-  planSweep = 0; planDeltas = []; planChanges = null;
+  planSweep = 0; planDeltas = []; planChanges = null; planWave = new Set();
 }
 
 function planState() { return isDecision(selectedState) ? selectedState : START; }
@@ -336,9 +338,16 @@ function renderBoards() {
   for (let s = 0; s < N; s++) {
     const pc = makeCell(s), vc = makeCell(s), qc = makeCell(s);
     const ac = makeCell(s, path.includes(s) ? ["path"] : []);
+    if (mode === "bellman") [pc, vc, qc, ac].forEach(c => c.classList.remove("start"));  // planning has no start state
     if (!WALLS.has(s) && !TERMINALS.has(s)) {
-      const best = greedyActions(qs[s])[0];
+      const ties = greedyActions(qs[s]), best = ties[0];
       pc.innerHTML = `<span class="policy-arrow single">${ACTIONS[best].arrow}</span>`;
+      if (mode === "bellman") {
+        // 3-4 equally good actions = no preference yet; 2 = a genuine tie, show both
+        if (ties.length > 2) pc.innerHTML = '<span class="policy-arrow single tie">·</span>';
+        else if (ties.length === 2) pc.innerHTML = `<span class="policy-arrow single pair">${ties.map(i => ACTIONS[i].arrow).join("")}</span>`;
+        if (planWave.has(s)) pc.classList.add("wave");
+      }
       vc.innerHTML = `<span class="value-number">${vals[s].toFixed(2)}</span>`;
       vc.style.background = valueColor(vals[s]);
       const qbest = greedyActions(qs[s]);
@@ -358,6 +367,7 @@ function renderBoards() {
     }
     policyGrid.appendChild(pc); valueGrid.appendChild(vc); qGrid.appendChild(qc); agentGrid.appendChild(ac);
   }
+  document.getElementById("model-table").hidden = mode !== "bellman";
   if (mode === "bellman") renderBranches(agentGrid);
 }
 
@@ -376,6 +386,9 @@ function renderBranches(grid) {
     cell.classList.add("branch");
     cell.insertAdjacentHTML("beforeend", `<span class="branch-p">p ${b.p.toFixed(2)}</span>`);
   });
+  const fmt = r => (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(2);
+  document.getElementById("model-table").innerHTML = `<caption>Model for ${stateName(s)}: every action and its outcomes</caption>` +
+    ACTIONS.map((act, i) => `<tr${i === a ? ' class="focus"' : ""}><th>${act.arrow}</th><td>${transitionDistribution(s, i).map(b => `${stateName(b.next)} · p ${b.p.toFixed(2)} · r ${fmt(b.reward)}`).join("<br>")}</td></tr>`).join("");
 }
 
 function renderPlanning() {
@@ -557,16 +570,16 @@ const MODE_TEXT = {
   qlearning: {
     eyebrow: "Q-learning", title: "State, action values, policy, and experience",
     copy: "The four panels display the same Q-learning process. Initial Q-values are small random numbers; subsequent values are updated from observed transitions.",
-    policy: "One arrow shows arg max<sub>a</sub> Q(s,a)", value: "V̂<sub>g</sub>(s) = max<sub>a</sub> Q(s,a), derived from panel 03",
+    policy: "One arrow shows arg max<sub>a</sub> Q(s,a)", valueHeading: "Greedy value estimate", value: "V̂<sub>g</sub>(s) = max<sub>a</sub> Q(s,a), derived from panel 03",
     qHeading: "Action values Q(s,a)", q: "Four estimates for each accessible state",
     agentHeading: "Observed trajectory", agent: "Current state, transition, reward, and visited path"
   },
   bellman: {
     eyebrow: "Bellman · value iteration", title: "Plan with the known model, sweep by sweep",
     copy: "Here the agent is given p(s′,r | s,a). Starting from Q<sub>0</sub> = 0, each sweep applies the Bellman optimality backup to every state-action pair. No episodes, no exploration, no learning rate.",
-    policy: "One arrow shows arg max<sub>a</sub> Q<sub>k</sub>(s,a)", value: "V<sub>k</sub>(s) = max<sub>a</sub> Q<sub>k</sub>(s,a), derived from panel 03",
+    policy: "Best action under Q<sub>k</sub> · “·” no preference yet · outlined: changed in the last sweep, spreading back from the goal", valueHeading: "Value after k sweeps", value: "V<sub>k</sub>(s) = max<sub>a</sub> Q<sub>k</sub>(s,a), exact for the model, not an estimate",
     qHeading: "Action values Q<sub>k</sub>(s,a)", q: "Table after k sweeps; converges to Q*",
-    agentHeading: "Model branches", agent: "p(s′ | s,a) for the selected state and its greedy action; click a cell to choose the state"
+    agentHeading: "Model p(s′, r | s, a)", agent: "The input Q-learning never sees. Board: the selected state's best action; table: all four. Click a cell to choose the state"
   }
 };
 
@@ -577,7 +590,7 @@ function setMode(next) {
   document.querySelectorAll("[data-mode]").forEach(b => { const on = b.dataset.mode === mode; b.classList.toggle("active", on); b.setAttribute("aria-selected", String(on)); });
   document.querySelectorAll("[data-mode-panel]").forEach(p => { p.hidden = p.dataset.modePanel !== mode; });
   const t = MODE_TEXT[mode];
-  for (const [id, key] of [["mode-eyebrow","eyebrow"],["mode-title","title"],["mode-copy","copy"],["policy-caption","policy"],["value-caption","value"],["q-heading","qHeading"],["q-caption","q"],["agent-heading","agentHeading"],["agent-caption","agent"]]) document.getElementById(id).innerHTML = t[key];
+  for (const [id, key] of [["mode-eyebrow","eyebrow"],["mode-title","title"],["mode-copy","copy"],["policy-caption","policy"],["value-heading","valueHeading"],["value-caption","value"],["q-heading","qHeading"],["q-caption","q"],["agent-heading","agentHeading"],["agent-caption","agent"]]) document.getElementById(id).innerHTML = t[key];
   renderAll();
 }
 
@@ -698,6 +711,7 @@ document.getElementById("run-convergence").addEventListener("click", () => {
     renderAll();
   }, 140);
 });
+document.querySelectorAll("[data-slip]").forEach(b => b.addEventListener("click", () => { const el = document.getElementById("slip"); el.value = b.dataset.slip; el.dispatchEvent(new Event("input")); }));
 document.getElementById("reset-planning").addEventListener("click", () => { resetPlanning(); renderAll(); });
 document.getElementById("run-episode").addEventListener("click", () => runEpisode());
 document.getElementById("reset-agent").addEventListener("click", resetLearning);

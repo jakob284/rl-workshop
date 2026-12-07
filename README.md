@@ -37,3 +37,5 @@ The Apple normalized weekly data are from Plotly's bundled 2018–19 stock examp
 Kai designed and implemented the finance case study, Python agent, datasets, and notebooks. Jakob's workshop team integrated the scenarios with the site's navigation and teaching flow. A GitHub profile can be linked here when Kai provides the preferred handle.
 
 CSS/JS links in `index.html` carry `?v=…`; bump it after changing those files so browsers don't serve a cached old version.
+
+Q-learning page, Bellman mode (value iteration with the known model): no start marker; policy shows `·` where 3–4 actions tie and both arrows for 2-way ties; cells whose best action changed in the last sweep are outlined (values spread back from the goal); panel 04 lists the model p(s′, r | s, a) for all four actions of the selected state; quick slip buttons (shared with Q-learning); a Bellman-vs-Q-learning comparison under the convergence chart. Q-learning mode is unchanged.
