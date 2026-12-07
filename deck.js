@@ -3,20 +3,28 @@
 const DK = document.querySelector(".dk");
 const DK_SLIDES = [...document.querySelectorAll(".dk-slide")];  // [0] is the welcome slide
 const DK_LAST = DK_SLIDES.length - 1;
-let dkIndex = 0;
+let dkIndex = 0, dkStep = 0;
+const dkSteps = i => DK_SLIDES[i].querySelectorAll(".dk-left > .dk-st").length || 1;
 
-function dkShow(i) {
+// step < 0 opens the slide on its last step (used when moving backwards).
+function dkShow(i, step = 0) {
   dkIndex = Math.max(0, Math.min(DK_LAST, i));
+  dkStep = step < 0 ? dkSteps(dkIndex) - 1 : step;
   DK_SLIDES.forEach((s, j) => s.classList.toggle("on", j === dkIndex));
+  DK_SLIDES[dkIndex].querySelectorAll(".dk-st").forEach(e => e.classList.toggle("on", +e.dataset.s === dkStep));
   document.querySelectorAll(".dk-dots button, .dk-toc button").forEach(b => b.classList.toggle("active", +b.dataset.i === dkIndex));
-  document.getElementById("previous-view").disabled = dkIndex === 0;
-  document.querySelector(".dk-count").textContent = dkIndex ? `Slide ${dkIndex} / ${DK_LAST} · ↑ ↓ keys` : "Welcome · press →";
+  document.getElementById("previous-view").disabled = dkIndex === 0 && dkStep === 0;
+  const n = dkSteps(dkIndex);
+  document.querySelector(".dk-count").textContent = dkIndex ? `Slide ${dkIndex} / ${DK_LAST}${n > 1 ? ` · step ${dkStep + 1} / ${n}` : ""} · ↑ ↓ keys` : "Welcome · press →";
 }
-// Called by the bottom pager (app.js, website view): returns true if the deck handled the step.
+// One step forward/back: through a slide's steps first, then to the next/previous slide.
+// Also called by the bottom pager (app.js, website view): returns true if the deck handled it.
 function deckMove(d) {
+  if (d > 0 && dkStep < dkSteps(dkIndex) - 1) { dkShow(dkIndex, dkStep + 1); return true; }
+  if (d < 0 && dkStep > 0) { dkShow(dkIndex, dkStep - 1); return true; }
   const next = dkIndex + d;
   if (next < 0 || next > DK_LAST) return false;
-  dkShow(next);
+  dkShow(next, d < 0 ? -1 : 0);
   return true;
 }
 function dkFit() {
@@ -67,10 +75,11 @@ addEventListener("keydown", e => {
   if (k === "m") return dkMenu(!dkMenuOpen());
   if (k === "Escape") return dkMenu(false);
   if (k === "f") return dkFullscreen();
-  const step = { ArrowRight: dkIndex === 0 ? 1 : 0, ArrowLeft: -dkIndex, ArrowDown: 1, PageDown: 1, " ": 1, ArrowUp: -1, PageUp: -1 }[k];
+  if (k === "ArrowRight" || k === "ArrowLeft") { e.preventDefault(); if (k === "ArrowRight" && dkIndex === 0) dkShow(1); if (k === "ArrowLeft") dkShow(0); return; }
+  const step = { ArrowDown: 1, PageDown: 1, " ": 1, ArrowUp: -1, PageUp: -1 }[k];
   if (step === undefined) return;
   e.preventDefault();
-  if (step) dkShow(dkIndex + step);
+  deckMove(step);
 });
 addEventListener("resize", dkFit);
 document.querySelector(".basics-nav").addEventListener("click", () => setTimeout(dkFit));
@@ -88,9 +97,11 @@ document.querySelectorAll("[data-board]").forEach(el => {
     else if (s === GOAL) { c.className = "goal"; c.textContent = "+1"; }
     else if (s === LOSS) { c.className = "loss"; c.textContent = "−1"; }
     else {
-      if (s === START) c.className = "start";
-      c.innerHTML = kind === "states" ? `s${s}` : kind === "policy" ? PI_STAR[s] : kind === "values" ? V_STAR[s].toFixed(2) : (s === START ? "<small>START</small>" : "");
+      if (s === START && kind !== "marks") c.className = "start";
+      c.innerHTML = kind === "states" ? `s${s}` : kind === "policy" ? PI_STAR[s] : kind === "values" ? V_STAR[s].toFixed(2) : kind === "marks" ? "" : (s === START ? "<small>START</small>" : "");
     }
+    const mark = kind === "marks" && JSON.parse(el.dataset.marks)[s];
+    if (mark) { c.classList.add(`mk-${mark[0]}`); c.innerHTML = `<span class="mk-l">${mark[1]}</span>`; }
     el.appendChild(c);
   }
 });
@@ -103,7 +114,9 @@ document.querySelectorAll("[data-fboard]").forEach(el => {
   el.innerHTML = '<div class="lab">signals \\ holding</div>' + ["0%", "50%", "100%"].map(h => `<div class="lab">${h}</div>`).join("") +
     F_ROWS.map((r, i) => `<div class="lab">${r}</div>` + [0, 1, 2].map(j => {
       const pick = kind === "values" && i === 2 && j === 1 ? ' class="pick"' : "";
-      const body = kind === "states" ? `s${i * 3 + j}` : kind === "policy" ? `→ ${F_BEST[i][j]}%` : F_VAL[i][j].toFixed(3);
+      const mark = kind === "marks" && JSON.parse(el.dataset.marks)[i * 3 + j];
+      if (mark) return `<div class="mk-${mark[0]}"><span class="mk-l">${mark[1]}</span></div>`;
+      const body = kind === "states" ? `s${i * 3 + j}` : kind === "policy" ? `→ ${F_BEST[i][j]}%` : kind === "values" ? F_VAL[i][j].toFixed(3) : "";
       return `<div${pick}>${body}</div>`;
     }).join("")).join("");
 });

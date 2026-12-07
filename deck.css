@@ -94,3 +94,14 @@ body.present .dk-dots { position: fixed; z-index: 30; right: 18px; top: 50%; tra
 .dk-table td.best { color: var(--mint-dark); font-weight: 850; }
 .dk-divider h1 { font-size: 72px; }
 .dk-formula + .dk-list { margin-top: 16px; }
+/* step slides: one left panel and one environment view per step */
+.dk-st { display: none; }
+.dk-st.on { display: block; animation: dk-in .3s ease; }
+.dk-st-h { margin: 0 0 18px; color: var(--mint-dark); font-size: 17px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+.dk-cap { margin: 16px 0 0; color: var(--ink); font-size: 21px; line-height: 1.4; }
+.dk-board > .mk-agent, .dk-fboard > .mk-agent { background: rgba(255,184,77,.30); box-shadow: inset 0 0 0 3px var(--amber); }
+.dk-board > .mk-next, .dk-fboard > .mk-next { background: rgba(100,230,189,.40); box-shadow: inset 0 0 0 3px var(--mint-dark); }
+.dk-board > .mk-cand, .dk-fboard > .mk-cand { background: #f7fbf9; box-shadow: inset 0 0 0 2px var(--mint-dark); border-style: dashed; }
+.dk-board > .mk-path, .dk-fboard > .mk-path { background: rgba(255,184,77,.12); }
+.mk-l { font-size: 14px; line-height: 1.15; font-weight: 800; }
+.dk-fboard .mk-l { font-size: 15px; }
