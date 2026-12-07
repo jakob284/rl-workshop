@@ -86,7 +86,10 @@ document.querySelector(".basics-nav").addEventListener("click", () => setTimeout
 
 { // block scope: app.js declares the same grid constants globally
 // Grid world, γ = 0.92, no slipping: exact V* and an optimal action per cell (row-major, 5×5).
-const V_STAR = [.67,.77,.88,1.00,null, .57,.67,null,.88,1.00, .49,.57,null,.77,null, .41,.49,null,.67,.57, .34,.41,.49,.57,.49];
+// Exact Q* per cell (↑ → ↓ ←), null for walls and terminals; V* = max Q*.
+const Q_STAR = [[0.57,0.67,0.49,0.57],[0.67,0.77,0.57,0.57],[0.77,0.88,0.77,0.67],[0.88,1,0.77,0.77],null,[0.57,0.57,0.41,0.49],[0.67,0.57,0.49,0.49],null,[0.88,0.88,0.67,0.77],[1,0.88,-1,0.77],[0.49,0.49,0.34,0.41],[0.57,0.49,0.41,0.41],null,[0.77,-1,0.57,0.67],null,[0.41,0.41,0.27,0.34],[0.49,0.41,0.34,0.34],null,[0.67,0.49,0.49,0.57],[-1,0.49,0.41,0.57],[0.34,0.34,0.27,0.27],[0.41,0.41,0.34,0.27],[0.41,0.49,0.41,0.34],[0.57,0.41,0.49,0.41],[0.49,0.41,0.41,0.49]];
+const V_STAR = Q_STAR.map(q => q && Math.max(...q));
+const qCell = (q, best) => ["u","r","d","l"].map((k, i) => `<span class="q-${k}${best && q[i] === Math.max(...q) ? " qb" : ""}">${q[i].toFixed(2)}</span>`).join("");
 const PI_STAR = "→→→→ ↑↑ ↑↑↑↑ ↑ ↑↑ ↑←↑↑→↑↑";
 const WALLS = [7, 12, 17], GOAL = 4, LOSS = 14, START = 20;
 document.querySelectorAll("[data-board]").forEach(el => {
@@ -98,7 +101,8 @@ document.querySelectorAll("[data-board]").forEach(el => {
     else if (s === LOSS) { c.className = "loss"; c.textContent = "−1"; }
     else {
       if (s === START && kind !== "marks") c.className = "start";
-      c.innerHTML = kind === "states" ? `s${s}` : kind === "policy" ? PI_STAR[s] : kind === "values" ? V_STAR[s].toFixed(2) : kind === "marks" ? "" : (s === START ? "<small>START</small>" : "");
+      c.innerHTML = kind === "states" ? `s${s}` : kind === "policy" ? PI_STAR[s] : kind === "values" ? V_STAR[s].toFixed(2) : kind === "q" || kind === "qbest" ? qCell(Q_STAR[s], kind === "qbest") : kind === "marks" ? "" : (s === START ? "<small>START</small>" : "");
+      if (kind === "q" || kind === "qbest") c.classList.add("qc");
     }
     const mark = kind === "marks" && JSON.parse(el.dataset.marks)[s];
     if (mark) { c.classList.add(`mk-${mark[0]}`); c.innerHTML = `<span class="mk-l">${mark[1]}</span>`; }
@@ -107,8 +111,9 @@ document.querySelectorAll("[data-board]").forEach(el => {
 });
 // Finance: Q-table learned on the 64 Apple training weeks (asset_agent.py defaults, seed 17).
 const F_ROWS = ["4w ↓ · 12w ↓", "4w ↓ · 12w ↑", "4w ↑ · 12w ↓", "4w ↑ · 12w ↑"];
-const F_BEST = [[0,0,0],[0,0,0],[50,100,50],[100,0,0]];
-const F_VAL = [[.021,.019,.022],[.027,.024,.031],[.039,.078,.083],[.049,.024,.043]];
+const F_Q = [[0.021,0,0.002],[0.019,0.003,-0.005],[0.022,0.015,-0.007],[0.027,0.011,0.001],[0.024,0.01,0.002],[0.031,0.008,-0.001],[0.023,0.039,0.03],[0.036,0.064,0.078],[0.042,0.083,0.071],[0.009,0.009,0.048],[0.024,0.008,0.006],[0.043,0.019,0.022]];
+const F_BEST = [0,1,2,3].map(i => [0,1,2].map(j => [0,50,100][F_Q[i*3+j].indexOf(Math.max(...F_Q[i*3+j]))]));
+const F_VAL = [0,1,2,3].map(i => [0,1,2].map(j => Math.max(...F_Q[i*3+j])));
 document.querySelectorAll("[data-fboard]").forEach(el => {
   const kind = el.dataset.fboard;
   el.innerHTML = '<div class="lab">signals \\ holding</div>' + ["0%", "50%", "100%"].map(h => `<div class="lab">${h}</div>`).join("") +
@@ -116,6 +121,8 @@ document.querySelectorAll("[data-fboard]").forEach(el => {
       const pick = kind === "values" && i === 2 && j === 1 ? ' class="pick"' : "";
       const mark = kind === "marks" && JSON.parse(el.dataset.marks)[i * 3 + j];
       if (mark) return `<div class="mk-${mark[0]}"><span class="mk-l">${mark[1]}</span></div>`;
+      const q = F_Q[i * 3 + j], mx = Math.max(...q);
+      if (kind === "q" || kind === "qbest") return `<div class="fq">${q.map((v, k) => `<span${kind === "qbest" && v === mx ? ' class="qb"' : ""}>${["0%","50%","100%"][k]} ${v.toFixed(3)}</span>`).join("")}</div>`;
       const body = kind === "states" ? `s${i * 3 + j}` : kind === "policy" ? `→ ${F_BEST[i][j]}%` : kind === "values" ? F_VAL[i][j].toFixed(3) : "";
       return `<div${pick}>${body}</div>`;
     }).join("")).join("");

@@ -105,3 +105,21 @@ body.present .dk-dots { position: fixed; z-index: 30; right: 18px; top: 50%; tra
 .dk-board > .mk-path, .dk-fboard > .mk-path { background: rgba(255,184,77,.12); }
 .mk-l { font-size: 14px; line-height: 1.15; font-weight: 800; }
 .dk-fboard .mk-l { font-size: 15px; }
+/* step slides: slightly smaller text */
+.dk-st .dk-list li { font-size: 25px; margin-bottom: 10px; }
+.dk-st .dk-math { font-size: 31px; }
+/* Q boards: four values per cell (grid), three per state (finance) */
+.dk-board > .qc { position: relative; display: block; font-size: 12px; }
+.qc span { position: absolute; font-weight: 700; color: var(--muted); }
+.qc .q-u { top: 4px; left: 0; right: 0; } .qc .q-d { bottom: 4px; left: 0; right: 0; }
+.qc .q-l { left: 3px; top: 50%; transform: translateY(-50%); } .qc .q-r { right: 3px; top: 50%; transform: translateY(-50%); }
+.qc span.qb, .fq span.qb { color: var(--mint-dark); font-weight: 900; }
+.dk-board > .qc:has(.qb) { background: #f0ede4; }
+.dk-fboard > .fq { display: grid; gap: 0; place-items: stretch; height: auto; padding: 4px 6px; font-size: 13px; font-weight: 650; color: var(--muted); text-align: left; }
+.fq span.qb { background: rgba(100,230,189,.25); border-radius: 4px; }
+.dk-board[data-board="q"], .dk-board[data-board="qbest"] { grid-template-columns: repeat(5, 90px); }
+.dk-board[data-board="q"] > div, .dk-board[data-board="qbest"] > div { height: 90px; }
+.dk-board > .qc { font-size: 14px; }
+.dk-board.sm { grid-template-columns: repeat(5, 56px); gap: 5px; }
+.dk-board.sm > div { height: 56px; font-size: 16px; }
+.dk-board.sm .mk-l { font-size: 12px; }
