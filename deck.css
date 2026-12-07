@@ -21,14 +21,14 @@
 .dk-steps li { counter-increment: st; padding-left: 58px; margin-bottom: 30px; }
 .dk-steps li::before { content: counter(st); position: absolute; left: 0; top: 0; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--mint-dark); border-radius: 50%; color: var(--mint-dark); font-size: 18px; font-weight: 850; }
 .dk-formula { margin-top: 20px; padding: 6px 0 6px 22px; border-left: 3px solid var(--mint-dark); }
-.dk-math { font: 400 29px/1.5 "STIX Two Math", "Cambria Math", "Latin Modern Math", "Times New Roman", serif; color: var(--ink); }
+.dk-math { font: 400 25px/1.5 "STIX Two Math", "Cambria Math", "Latin Modern Math", "Times New Roman", serif; color: var(--ink); }
 .dk-terms { margin: 12px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 5px 18px; font-size: 18px; }
 .dk-terms dt { font: 400 19px "STIX Two Math", "Cambria Math", "Latin Modern Math", "Times New Roman", serif; color: var(--mint-dark); }
 .dk-terms dd { margin: 0; color: #425356; }
 .dk-ex { padding: 22px 26px; border: 1px solid var(--line); background: #fbfaf6; overflow: hidden; }
 .dk-ex-head { margin-bottom: 16px; color: var(--mint-dark); font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .dk-ex .dk-formula { margin-top: 14px; padding: 4px 0 4px 18px; }
-.dk-ex .dk-math { font-size: 24px; }
+.dk-ex .dk-math { font-size: 22px; }
 .dk-ex .dk-terms { font-size: 16px; } .dk-ex .dk-terms dt { font-size: 17px; }
 .dk-facts { margin: 14px 0 0; display: grid; grid-template-columns: 170px 1fr; gap: 8px 16px; font-size: 18px; line-height: 1.4; }
 .dk-facts dt { color: var(--muted); font-weight: 600; }
