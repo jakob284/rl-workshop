@@ -39,3 +39,7 @@ Kai designed and implemented the finance case study, Python agent, datasets, and
 CSS/JS links in `index.html` carry `?v=…`; bump it after changing those files so browsers don't serve a cached old version.
 
 Q-learning page, Bellman mode (value iteration with the known model): no start marker; policy shows `·` where 3–4 actions tie and both arrows for 2-way ties; cells whose best action changed in the last sweep are outlined (values spread back from the goal); panel 04 lists the model p(s′, r | s, a) for all four actions of the selected state; quick slip buttons (shared with Q-learning); a Bellman-vs-Q-learning comparison under the convergence chart. Q-learning mode is unchanged.
+
+## Two-period portfolio introduction
+
+The four main-deck portfolio slides precede the existing Apple backup section. The bottom “Finance · Two periods” button jumps to them; the original example switch remains unchanged on the theory slides. Applied to finance defaults to `finance.html#two-period-0`; existing `#apple-0`, `#microsoft-0`, and `#multi-0` links continue to work. The four stages are Introduction, Environment, Bellman optimization and Evaluation. This known-model teaching exercise is independent of Pyodide and uses two six-month periods, undiscounted euro wealth increments, and a terminal continuation of zero. It does not change the historical weekly training examples. Run `node tests/two-period.test.js` to check the model against all eight deterministic policies.

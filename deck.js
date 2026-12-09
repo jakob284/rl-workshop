@@ -4,6 +4,8 @@ const DK = document.querySelector(".dk");
 const DK_SLIDES = [...document.querySelectorAll(".dk-slide")];  // [0] is the welcome slide
 const DK_LAST = DK_SLIDES.length - 1;
 let dkIndex = 0, dkStep = 0;
+let dkPreviousTheory = 1;
+const dkPortfolioStart = DK_SLIDES.findIndex(s => s.hasAttribute("data-two-period-slide"));
 const dkSteps = i => DK_SLIDES[i].querySelectorAll(".dk-ex > .dk-st").length || 1;
 
 // step < 0 opens the slide on its last step (used when moving backwards).
@@ -12,6 +14,10 @@ function dkShow(i, step = 0) {
   dkStep = step < 0 ? dkSteps(dkIndex) - 1 : step;
   DK_SLIDES.forEach((s, j) => s.classList.toggle("on", j === dkIndex));
   const sl = DK_SLIDES[dkIndex];
+  const portfolio = sl.hasAttribute("data-two-period-slide");
+  if (!portfolio && dkIndex > 0 && dkIndex < dkPortfolioStart) dkPreviousTheory = dkIndex;
+  document.querySelectorAll("[data-two-period-jump]").forEach(b => { b.classList.toggle("active", portfolio); b.setAttribute("aria-pressed", String(portfolio)); });
+  document.querySelectorAll("[data-ex-btn]").forEach(b => { b.classList.toggle("active", !portfolio && b.dataset.exBtn === DK.dataset.ex); b.setAttribute("aria-pressed", String(!portfolio && b.dataset.exBtn === DK.dataset.ex)); });
   sl.querySelectorAll(".dk-st").forEach(e => e.classList.toggle("on", +e.dataset.s === dkStep));
   // Left track: show the panel holding this step; inside it, everything up to this step stays visible.
   sl.querySelectorAll(".dk-left [data-s]").forEach(e => e.classList.toggle("hid", +e.dataset.s > dkStep));
@@ -87,8 +93,10 @@ DK_SLIDES.forEach((s, i) => {
 document.querySelectorAll(".dk-dots button, .dk-toc button").forEach(b => b.addEventListener("click", () => { dkShow(+b.dataset.i); dkMenu(false); }));
 document.querySelectorAll("[data-ex-btn]").forEach(b => b.addEventListener("click", () => {
   DK.dataset.ex = b.dataset.exBtn;
-  document.querySelectorAll("[data-ex-btn]").forEach(x => x.classList.toggle("active", x.dataset.exBtn === b.dataset.exBtn));
+  if (DK_SLIDES[dkIndex].hasAttribute("data-two-period-slide")) dkShow(dkPreviousTheory);
+  else document.querySelectorAll("[data-ex-btn]").forEach(x => { x.classList.toggle("active", x.dataset.exBtn === b.dataset.exBtn); x.setAttribute("aria-pressed", String(x.dataset.exBtn === b.dataset.exBtn)); });
 }));
+document.querySelectorAll("[data-two-period-jump]").forEach(b => b.addEventListener("click", () => { if (dkPortfolioStart >= 0) dkShow(dkPortfolioStart); dkMenu(false); }));
 document.querySelectorAll("[data-view-mode]").forEach(b => b.addEventListener("click", () => dkPresent(b.dataset.viewMode === "present")));
 document.querySelectorAll("[data-menu]").forEach(b => b.addEventListener("click", () => dkMenu(!dkMenuOpen())));
 document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => { dkPresent(false); setView(+b.dataset.go); }));
