@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="styles.css?v=20261209k">
   <link rel="stylesheet" href="deck.css?v=20261209k">
   <link rel="stylesheet" href="two-period.css?v=3">
-  <link rel="stylesheet" href="site-shell.css?v=2">
+  <link rel="stylesheet" href="site-shell.css?v=3">
 </head>
 
 <body>
@@ -358,19 +358,16 @@
       <div class="section-heading">
         <div>
           <p class="eyebrow">Evaluation</p>
-          <h2>How does the learned policy behave?</h2>
+          <h2>Evaluate the learned policy</h2>
         </div>
         <p>Freeze the current Q-table and run fresh grid-world episodes. These results measure the policy you learned;
           they do not update it.</p>
       </div>
       <div class="evaluation-layout">
-        <article class="panel evaluation-intro">
-          <h3>Training and evaluation have different jobs</h3>
-          <p>Training explores and updates Q-values. Evaluation follows the best current action without exploration or
-            learning. Compare it with a random policy under the same movement uncertainty.</p>
+        <article class="evaluation-intro">
+          <p>Run the current policy without exploration or learning, then compare it with random actions under the same movement uncertainty.</p>
           <button class="button primary" id="evaluate-grid" type="button" disabled>Evaluate 100 episodes</button>
-          <p class="evaluation-note" id="evaluation-status" role="status">Train in the Q-learning view, then evaluate
-            your current policy.</p>
+          <p class="evaluation-note" id="evaluation-status" role="status">Train the Q-learning agent, then evaluate it.</p>
         </article>
         <div class="evaluation-metrics" aria-live="polite">
           <article class="metric-card"><small>Greedy policy · mean return</small><strong
@@ -381,8 +378,6 @@
               id="eval-goal-rate">—</strong><span>Episodes ending at +1</span></article>
         </div>
       </div>
-      <p class="evaluation-note">The grid world can generate new episodes from its fixed rules. The finance examples
-        instead replay limited historical market data, so their later periods need a stricter interpretation.</p>
     </section>
 
     <div class="view-controls" aria-label="Workshop navigation">
@@ -395,9 +390,9 @@
   <footer><strong>Reinforcement Learning Workshop</strong><span>Interactive teaching environment</span></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script src="site-shell.js?v=2"></script>
+  <script src="site-shell.js?v=3"></script>
   <script src="deck.js?v=20261210a"></script>
-  <script src="app.js?v=20261210b"></script>
+  <script src="app.js?v=20261210c"></script>
 </body>
 
 </html>

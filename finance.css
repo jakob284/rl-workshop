@@ -300,10 +300,7 @@
 
 .finance-main .finance-section { background: transparent; color: var(--ink); }
 .finance-main { overflow: visible; }
-.finance-scenario-switch, .finance-step-nav, .basics-nav { position: relative; top: auto; }
-.finance-scenario-switch { display: flex; gap: 8px; justify-content: center; padding: 12px 4vw 4px; background: var(--white); }
-.finance-scenario-switch button { border: 1px solid var(--line); border-radius: 12px; background: transparent; padding: 10px 18px; color: var(--ink); font-weight: 750; cursor: pointer; }
-.finance-scenario-switch button.active { background: var(--ink); color: var(--white); }
+.finance-step-nav, .basics-nav { position: relative; top: auto; }
 .finance-step-nav { background: var(--white); }
 .finance-step-list { justify-content: center; }
 .finance-stage[hidden], .finance-view[hidden] { display: none !important; }
@@ -316,8 +313,6 @@
 .finance-section { padding-top: 40px; padding-bottom: 28px; }
 .finance-section .section-heading { margin-bottom: 22px; }
 @media (max-width: 750px) {
-  .finance-scenario-switch { justify-content: flex-start; overflow-x: auto; }
-  .finance-scenario-switch button { flex: 0 0 auto; }
   .finance-topnav { display: flex; }
   .finance-topnav a { font-size: 13px; }
   .finance-step-list { justify-content: flex-start; }
@@ -371,7 +366,8 @@
 .finance-board-section + .finance-section:has(> .finance-playback) { padding-top: 0; }
 .finance-main .training-disclosure, .finance-main .finance-detail-disclosure { max-width: none; margin: 34px max(5vw, calc((100% - 1500px)/2 + 5vw)) 0; }
 .finance-main .finance-detail-disclosure + .training-disclosure { margin-top: 16px; }
-.finance-main .training-disclosure { margin-bottom: 94px; }
+.finance-main .training-disclosure { margin-bottom: 0; }
+.finance-main .training-disclosure + .evaluation-disclosure { margin-top: 16px; }
 @media (max-width: 1050px) { .finance-main .training-disclosure, .finance-main .finance-detail-disclosure { margin-inline: 4vw; } }
 @media (max-width: 750px) { .finance-main .training-disclosure, .finance-main .finance-detail-disclosure { margin-inline: 18px; } }
 .finance-main .training-disclosure .finance-section { padding: 28px 24px 42px; }

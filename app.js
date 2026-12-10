@@ -587,10 +587,9 @@ function setMode(next) {
   mode = next;
   stopPlanTimer();
   closeGuided();
-  const evaluation = document.querySelector("#control-room .evaluation-disclosure");
-  if (evaluation) {
-    evaluation.hidden = mode === "bellman";
-    if (evaluation.hidden) evaluation.open = false;
+  for (const disclosure of document.querySelectorAll("#control-room > .training-disclosure")) {
+    disclosure.hidden = mode === "bellman";
+    if (disclosure.hidden) disclosure.open = false;
   }
   document.querySelectorAll("[data-mode]").forEach(b => { const on = b.dataset.mode === mode; b.classList.toggle("active", on); b.setAttribute("aria-selected", String(on)); });
   document.querySelectorAll("[data-mode-panel]").forEach(p => { p.hidden = p.dataset.modePanel !== mode; });

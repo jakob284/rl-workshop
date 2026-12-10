@@ -89,7 +89,13 @@ if (document.getElementById("finance-control-room")) {
   foldFurtherResults(document.querySelector("#finance-control-room .evaluation-disclosure"), document.querySelector("#finance-control-room .evaluation-disclosure .finance-metric-row"), "Detailed comparison");
   foldFurtherResults(document.querySelector("#finance-challenge .evaluation-disclosure"), document.getElementById("ch-validation-results"), "Experiments and final period");
   foldFurtherResults(document.querySelector("#finance-multi-asset .evaluation-disclosure"), document.getElementById("ma-validation"), "Regimes and final period");
-  document.querySelector('.site-side-link[data-site-link="finance"]').classList.add("active");
+  const financeToggle = document.querySelector('.site-side-toggle[data-site-link="finance"]');
+  const financeSubnav = document.getElementById("finance-scenarios");
+  financeToggle.addEventListener("click", () => {
+    const expanded = financeToggle.getAttribute("aria-expanded") !== "true";
+    financeToggle.setAttribute("aria-expanded", String(expanded));
+    financeSubnav.hidden = !expanded;
+  });
 }
 
 if (document.getElementById("coding-setup")) {
