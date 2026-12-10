@@ -22,3 +22,16 @@
 .tp-result:not(:empty) {margin-top:20px;padding:18px;background:var(--paper);border:1px solid var(--line)}
 #tp-last-feedback:not(:empty),#tp-initial-feedback:not(:empty) {margin:12px 0;color:var(--mint-dark);font-weight:650}
 @media(max-width:640px){.finance-intro-layout .tp-timeline{grid-template-columns:1fr}.finance-intro-layout .tp-table th,.finance-intro-layout .tp-table td{padding:7px 4px;font-size:12px;overflow-wrap:anywhere}}
+
+/* Match the theory deck's KaTeX treatment and keep the worked example readable. */
+.tp-slide .dk-list.dk-tight li {font-size:21px;line-height:1.35;margin-bottom:12px}
+.tp-slide .dk-formula {margin-top:12px}
+.tp-slide .dk-math {font-size:21px;line-height:1.35}
+.tp-slide .dk-ex .dk-math {font-size:20px}
+.tp-slide .dk-note {line-height:1.4}
+.tp-slide .tp-backward {gap:10px}
+.tp-slide .tp-backward>div {padding:12px 14px}
+.tp-slide .tp-backward .dk-formula {margin-top:6px}
+#finance-two-period .tp-equation {overflow-x:auto;max-width:100%;white-space:normal}
+#finance-two-period .tp-equation .katex-display {margin:.45em 0}
+#finance-two-period .katex {font-size:1.04em}
