@@ -172,12 +172,6 @@
 @media(max-width:750px){.finance-learning-metrics{grid-template-columns:1fr}}
 
   
-.finance-engine-strip{max-width:1440px;margin:12px auto 0;padding:8px 22px;color:#125641;background:#e8f5ed;border:1px solid #cfe7d7;border-radius:10px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:10px}
-.finance-engine-dot{width:8px;height:8px;border-radius:50%;background:#0f8057;flex-shrink:0}
-.finance-presets{padding:15px 18px;margin:14px 0;border-radius:14px;background:#edf5ee;border:1px solid #cbded0}
-.finance-presets p{margin:0 0 10px;font-size:12px;color:#475b4c}
-.finance-presets>div{display:flex;flex-wrap:wrap;gap:8px}
-.finance-presets .button{font-size:12px;padding:9px 12px}
 #finance-run-compare{margin-top:15px}
 
 /* Challenge view — uses Jakob's warm neutral visual language. */

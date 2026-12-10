@@ -23,18 +23,29 @@
 .site-side-link:hover, .site-side-link.active { border-left-color: var(--mint-dark); color: var(--ink); background: #e8f4ee; }
 .site-side-link:focus-visible { outline: 2px solid var(--mint-dark); outline-offset: 2px; }
 body:not(.present) > main, body:not(.present) > footer,
-body:not(.present) > .finance-scenario-switch, body:not(.present) > .finance-engine-strip { margin-left: 218px; }
+body:not(.present) > .finance-scenario-switch { margin-left: 218px; }
 body:not(.present) > .topbar, body:not(.present) > .basics-nav,
 body:not(.present) > .finance-step-nav, body:not(.present) .finance-pager,
 body:not(.present) > main > .view-controls { display: none; }
 body.present > .site-sidebar { display: none; }
 .evaluation-disclosure { margin-top: 16px; }
+.evaluation-disclosure[hidden] { display: none !important; }
 #control-room > .evaluation-disclosure { margin-top: 18px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.evaluation-tabs { display: flex; flex-wrap: wrap; gap: 18px; padding: 12px max(5vw, calc((100% - 1500px)/2 + 5vw)); border-bottom: 1px solid var(--line); }
+.evaluation-tab { padding: 8px 2px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font-weight: 750; cursor: pointer; }
+.evaluation-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--mint-dark); }
+.evaluation-tab:focus-visible { outline: 2px solid var(--mint-dark); outline-offset: 3px; }
+.evaluation-tab-panel[hidden], .evaluation-disclosure .finance-section[hidden] { display: none !important; }
+.finance-main .evaluation-further { max-width: none; }
+.finance-main .evaluation-further > .finance-section { padding-inline: 0; }
+.finance-progress-caption { display: block; margin-top: 16px; color: var(--muted); font-weight: 700; }
+.finance-progress-caption + .ch-progress { margin-top: 6px; }
 @media (max-width: 760px) {
   .site-sidebar { position: sticky; inset: 0; width: 100%; height: auto; padding: 6px 12px; flex-direction: row; align-items: center; gap: 3px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
   .site-sidebar-title { margin: 0 10px 0 0; white-space: nowrap; font-size: 12px; }
   .site-side-link { flex: 0 0 auto; padding: 9px 7px; border-left: 0; border-bottom: 2px solid transparent; font-size: 12px; }
   .site-side-link:hover, .site-side-link.active { border-left: 0; border-bottom-color: var(--mint-dark); }
   body:not(.present) > main, body:not(.present) > footer,
-  body:not(.present) > .finance-scenario-switch, body:not(.present) > .finance-engine-strip { margin-left: 0; }
+  body:not(.present) > .finance-scenario-switch { margin-left: 0; }
 }

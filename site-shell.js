@@ -10,6 +10,58 @@ function foldEvaluation(source, destination, title) {
   destination.append(disclosure);
 }
 
+function foldFurtherResults(disclosure, anchor, title) {
+  if (!disclosure || !anchor) return;
+  const section = anchor.closest("section");
+  const extra = document.createElement("div");
+  extra.className = "evaluation-tab-panel evaluation-further";
+  extra.hidden = true;
+  while (anchor.nextSibling) extra.append(anchor.nextSibling);
+  while (section.nextSibling) extra.append(section.nextSibling);
+  disclosure.append(extra);
+
+  const tabs = document.createElement("div");
+  tabs.className = "evaluation-tabs";
+  tabs.setAttribute("role", "tablist");
+  tabs.setAttribute("aria-label", "Evaluation views");
+  const prefix = disclosure.closest(".finance-view")?.id || "finance";
+  section.id = `${prefix}-evaluation-results`;
+  extra.id = `${prefix}-evaluation-further`;
+  section.setAttribute("role", "tabpanel");
+  extra.setAttribute("role", "tabpanel");
+  for (const [label, target] of [["Results", section], [title, extra]]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "evaluation-tab";
+    button.id = `${target.id}-tab`;
+    button.setAttribute("role", "tab");
+    button.setAttribute("aria-controls", target.id);
+    button.setAttribute("aria-selected", String(target === section));
+    button.tabIndex = target === section ? 0 : -1;
+    target.setAttribute("aria-labelledby", button.id);
+    button.textContent = label;
+    button.addEventListener("click", () => {
+      section.hidden = target !== section;
+      extra.hidden = target !== extra;
+      tabs.querySelectorAll("button").forEach(tab => {
+        tab.setAttribute("aria-selected", String(tab === button));
+        tab.tabIndex = tab === button ? 0 : -1;
+      });
+    });
+    tabs.append(button);
+  }
+  tabs.addEventListener("keydown", event => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const buttons = [...tabs.querySelectorAll("button")];
+    const direction = event.key === "ArrowRight" ? 1 : -1;
+    const next = buttons[(buttons.indexOf(document.activeElement) + direction + buttons.length) % buttons.length];
+    next.focus();
+    next.click();
+  });
+  disclosure.insertBefore(tabs, section);
+}
+
 if (document.getElementById("control-room")) {
   foldEvaluation(document.getElementById("evaluation"), document.getElementById("control-room"), "Evaluate the learned policy");
   // The slide view is full screen; website navigation stays visible elsewhere.
@@ -30,10 +82,13 @@ if (document.getElementById("control-room")) {
 
 if (document.getElementById("finance-control-room")) {
   foldEvaluation(document.getElementById("finance-evaluation"), document.getElementById("finance-control-room"), "Evaluate the frozen policy");
-  for (const id of ["finance-two-period", "finance-challenge", "finance-multi-asset"]) {
+  for (const id of ["finance-challenge", "finance-multi-asset"]) {
     const panel = document.getElementById(id);
-    foldEvaluation(panel?.querySelector('.finance-stage[data-stage="3"]'), panel?.querySelector('.finance-stage[data-stage="2"]'), id === "finance-two-period" ? "Evaluate the contingent policy" : "Evaluate and compare");
+    foldEvaluation(panel?.querySelector('.finance-stage[data-stage="3"]'), panel?.querySelector('.finance-stage[data-stage="2"]'), "Evaluate the frozen policy");
   }
+  foldFurtherResults(document.querySelector("#finance-control-room .evaluation-disclosure"), document.querySelector("#finance-control-room .evaluation-disclosure .finance-metric-row"), "Detailed comparison");
+  foldFurtherResults(document.querySelector("#finance-challenge .evaluation-disclosure"), document.getElementById("ch-validation-results"), "Experiments and final period");
+  foldFurtherResults(document.querySelector("#finance-multi-asset .evaluation-disclosure"), document.getElementById("ma-validation"), "Regimes and final period");
   document.querySelector('.site-side-link[data-site-link="finance"]').classList.add("active");
 }
 

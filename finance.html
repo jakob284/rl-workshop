@@ -8,7 +8,6 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="finance.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="two-period.css?v=3">
   <link rel="stylesheet" href="site-shell.css?v=1">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 </head>
@@ -32,8 +31,7 @@
     <a class="site-side-link" href="coding.html" data-site-link="coding">Coding</a>
   </aside>
   <nav class="finance-scenario-switch" aria-label="Finance scenarios">
-    <button type="button" class="active" data-scenario="two-period">Two-period portfolio</button>
-    <button type="button" data-scenario="apple">Apple</button>
+    <button type="button" class="active" data-scenario="apple">Apple</button>
     <button type="button" data-scenario="microsoft">Microsoft</button>
     <button type="button" data-scenario="multi">Multi-asset</button>
   </nav>
@@ -46,19 +44,13 @@
     </div>
   </nav>
 
-  <div class="finance-engine-strip" role="status" aria-live="polite"><span class="finance-engine-dot"></span><span id="finance-runtime">Initializing Python runtime…</span></div>
+  <span id="finance-runtime" class="sr-only" role="status" aria-live="polite">Initializing Python runtime…</span>
   <main class="finance-main">
-    <div class="finance-view active" data-finance-panel="7" id="finance-two-period">
-<div class="finance-stage" data-stage="0"><div class="finance-intro-layout"><header class="theory-header finance-hero"><p class="eyebrow">TUM · RL workshop · Two-period portfolio</p><h1>Two investment periods: from Bellman optimization to RL</h1><p class="finance-lead">You manage €10,000 for one year. Choose an allocation today, observe the first six months, then rebalance for the final six months. How do you determine the optimal decisions?</p></header><section class="theory-section"><div class="theory-section-title"><span>1</span><div><h2>The investment problem</h2><p>Two decisions, one terminal horizon.</p></div></div><div class="tp-timeline"><div><small>t = 0 · Today</small><b>€10,000</b><span>Choose cash or stocks</span></div><div><small>t = 1 · Month 6</small><b>Observe <span data-tex="S_1">S₁</span></b><span>Receive <span data-tex="R_1">R₁</span>; rebalance</span></div><div><small>t = 2 · Month 12</small><b>Terminate</b><span>Receive <span data-tex="R_2">R₂</span>; no further decisions</span></div></div></section><section class="theory-section"><div class="theory-section-title"><span>2</span><div><h2>What do we control?</h2><p>A deliberately simple, known-model example.</p></div></div><div class="finance-intro-grid theory-grid three"><article class="finance-intro-card"><h3>State</h3><p>At t = 0 we know the initial wealth. At t = 1 we observe wealth and the market regime.</p></article><article class="finance-intro-card"><h3>Action</h3><p>Choose 100% stocks or 100% cash. No trading costs; cash earns zero.</p></article><article class="finance-intro-card"><h3>Objective</h3><p>Maximize expected terminal wealth, equivalently expected return <span data-tex="G_0">G₀</span>, measured here as cumulative euro profit.</p></article></div><div class="theory-note"><strong>Learning objective.</strong> Understand why the optimal initial decision depends on the opportunity to rebalance later.</div></section></div></div>
-<div class="finance-stage" data-stage="1" hidden><div class="finance-intro-layout"><header class="theory-header finance-hero"><p class="eyebrow">TUM · RL workshop · Two-period portfolio</p><h1>The state, action and transition model</h1><p class="finance-lead">The model is deliberately known so that we can solve the problem by dynamic programming before introducing model-free learning.</p></header><section class="theory-section"><div class="theory-section-title"><span>1</span><div><h2>Market dynamics</h2><p>The two regimes are observed after the first investment period.</p></div></div><table class="tp-table"><thead><tr><th scope="col">Market at month 6</th><th scope="col">Probability</th><th scope="col">Stock return<br>period 1</th><th scope="col">Expected stock return<br>period 2</th></tr></thead><tbody><tr><th scope="row">Good</th><td>60%</td><td>+10%</td><td>+6%</td></tr><tr><th scope="row">Bad</th><td>40%</td><td>−15%</td><td>−3%</td></tr></tbody></table><p>These are hypothetical probabilities and conditional expected returns, not historical estimates. The first-period stock return determines the regime; the regime is observable even when holding cash. The second-period expected stock return depends on this regime. The investor is a price taker.</p></section><section class="theory-section"><div class="theory-section-title"><span>2</span><div><h2>Mathematical formulation</h2><p>Use the same reward indexing as the theory presentation.</p></div></div><div class="finance-equation tp-equation" data-tex="S_0=s_0,\quad S_1=(W_1,M_1),\quad A_t\in\{0,1\}" data-tex-block>S₀ = s₀, S₁ = (W₁, M₁), Aₜ ∈ {0, 1}</div><p>Here <span data-tex="M_1\in\{\mathrm{Good},\mathrm{Bad}\}">M₁ ∈ {Good, Bad}</span>; <span data-tex="A_t=0">Aₜ = 0</span> means cash and <span data-tex="A_t=1">Aₜ = 1</span> means stocks. We use z for realized wealth in euros, m for the realized regime, and <span data-tex="X_{t+1}">Xₜ₊₁</span> for the next stock return. The horizon is <span data-tex="T=2,\ \gamma=1">T = 2, γ = 1</span>.</p><div class="finance-equation tp-equation" data-tex="W_{t+1}=W_t(1+A_tX_{t+1})" data-tex-block>Wₜ₊₁ = Wₜ(1 + AₜXₜ₊₁)</div><div class="finance-equation tp-equation" data-tex="R_{t+1}=W_{t+1}-W_t" data-tex-block>Rₜ₊₁ = Wₜ₊₁ − Wₜ</div><p>With no discounting, the return introduced in the theory slides telescopes into the wealth change:</p><div class="finance-equation tp-equation" data-tex="G_0=R_1+R_2=W_2-W_0" data-tex-block>G₀ = R₁ + R₂ = W₂ − W₀</div><div class="finance-equation tp-equation" data-tex="\max_\pi\mathbb E_\pi[G_0]=\max_\pi\mathbb E_\pi[W_2]-W_0" data-tex-block>maxπ Eπ[G₀] = maxπ Eπ[W₂] − W₀</div><p>Initial wealth is fixed at €10,000. Maximizing expected return therefore maximizes expected terminal wealth.</p></section></div></div>
-<div class="finance-stage" data-stage="2" hidden><div class="finance-intro-layout"><header class="theory-header finance-hero"><p class="eyebrow">TUM · RL workshop · Two-period portfolio</p><h1>Bellman optimization: backward induction</h1><p class="finance-lead">Start at the terminal condition, solve the month-six decision for every reachable state, then determine the initial allocation.</p></header><section class="theory-section"><div class="theory-section-title"><span>1</span><div><h2>The Bellman optimality equation</h2><p>A maximum over actions and an expectation over uncertain outcomes.</p></div></div><div class="finance-equation tp-equation" data-tex="V_t^*(s)=\max_{a\in\mathcal A(s)}\mathbb E[R_{t+1}+\gamma V_{t+1}^*(S_{t+1})\mid S_t=s,A_t=a]" data-tex-block>Vₜ*(s) = maxₐ E[Rₜ₊₁ + γVₜ₊₁*(Sₜ₊₁) | Sₜ = s, Aₜ = a]</div><p><span data-tex="V_t^*(s)=\max_\pi\mathbb E_\pi[G_t\mid S_t=s]">Vₜ*(s) = maxπ Eπ[Gₜ | Sₜ = s]</span> is the maximum expected remaining return. We set <span data-tex="\gamma=1">γ = 1</span> and the terminal condition <span data-tex="V_2^*(s)=0">V₂*(s) = 0</span> because all gains are already recorded as rewards. Value iteration in the grid world indexes successive sweeps by k until convergence; here t is actual investment time, so backward induction takes exactly two steps from t = 2 to t = 0.</p></section><section class="theory-section"><div class="theory-section-title"><span>2</span><div><h2>Solve the last investment decision</h2><p>Predict the best action for each market regime, then reveal the calculation.</p></div></div><div class="tp-choice-grid"><label class="tp-select" for="tp-guess-good">Good market at month 6<select id="tp-guess-good"><option value="0">100% cash</option><option value="1">100% stocks</option></select></label><label class="tp-select" for="tp-guess-bad">Bad market at month 6<select id="tp-guess-bad"><option value="0">100% cash</option><option value="1">100% stocks</option></select></label></div><button type="button" class="button primary" id="tp-check-last">Check last-period decisions</button><div id="tp-last-feedback" role="status" aria-live="polite"></div><div id="tp-last-solution" hidden><table class="tp-table"><thead><tr><th scope="col">Market at month 6</th><th scope="col">Cash</th><th scope="col">Stocks</th><th scope="col">Optimal value</th></tr></thead><tbody><tr><th scope="row">Good</th><td>0</td><td><span data-tex="0.06z">0.06z</span></td><td class="tp-best"><span data-tex="0.06z">0.06z</span></td></tr><tr><th scope="row">Bad</th><td>0</td><td><span data-tex="-0.03z">−0.03z</span></td><td class="tp-best">0</td></tr></tbody></table><div class="finance-equation tp-equation" data-tex="V_1^*(z,m)=\max_{a\in\{0,1\}}\mathbb E[R_2\mid S_1=(z,m),A_1=a]" data-tex-block>V₁*(z,m) = maxₐ E[R₂ | S₁ = (z,m), A₁ = a]</div><div class="finance-equation tp-equation" data-tex="V_1^*(z,\mathrm{Good})=\max\{0,0.06z\}=0.06z" data-tex-block>V₁*(z, Good) = max{0, 0.06z} = 0.06z</div><div class="finance-equation tp-equation" data-tex="V_1^*(z,\mathrm{Bad})=\max\{0,-0.03z\}=0" data-tex-block>V₁*(z, Bad) = max{0, −0.03z} = 0</div><p>For positive wealth: <span data-tex="\pi_1^*(z,\mathrm{Good})=1,\quad\pi_1^*(z,\mathrm{Bad})=0">π₁*(z, Good) = 1; π₁*(z, Bad) = 0</span>.</p></div></section><section class="theory-section"><div class="theory-section-title"><span>3</span><div><h2>Solve today's decision</h2><p>Use the optimal continuation values. Which initial action maximizes expected profit?</p></div></div><label class="tp-select" for="tp-guess-initial">Initial allocation<select id="tp-guess-initial"><option value="0">100% cash</option><option value="1">100% stocks</option></select></label><button type="button" class="button primary" id="tp-check-initial">Check initial decision</button><div id="tp-initial-feedback" role="status" aria-live="polite"></div><div id="tp-initial-solution" hidden><table class="tp-table"><thead><tr><th scope="col">Initial action</th><th scope="col">Good (60%)<br><span data-tex="R_1+V_1^*(S_1)">R₁ + V₁*(S₁)</span></th><th scope="col">Bad (40%)<br><span data-tex="R_1+V_1^*(S_1)">R₁ + V₁*(S₁)</span></th><th scope="col">Expected profit</th></tr></thead><tbody><tr><th scope="row">Cash</th><td>0 + 600</td><td>0 + 0</td><td>€360</td></tr><tr><th scope="row">Stocks</th><td>1,000 + 660</td><td>−1,500 + 0</td><td class="tp-best">€396</td></tr></tbody></table><div class="finance-equation tp-equation" data-tex="V_0^*(s_0)=\max\{0.6(600)+0.4(0),\;0.6(1660)+0.4(-1500)\}=396" data-tex-block>V₀*(s₀) = max{0.6 × 600 + 0.4 × 0, 0.6 × 1,660 + 0.4 × (−1,500)} = €396</div><p>Choose stocks initially; stocks in Good and cash in Bad at month six. Expected final wealth: €10,396. Both initial actions have zero expected immediate profit; for stocks:</p><div class="finance-equation tp-equation" data-tex="0.6(1000)+0.4(-1500)=0" data-tex-block>0.6 × 1,000 − 0.4 × 1,500 = 0</div><p>The additional €36 comes from the €1,000 extra capital in the favorable continuation state. Its extra expected second-period profit is €60, weighted by the 60% probability of Good:</p><div class="finance-equation tp-equation" data-tex="0.6(660-600)=36" data-tex-block>0.6 × (660 − 600) = 36</div><p>This is risk-neutral expected wealth optimization, not a guaranteed return or investment recommendation.</p></div></section></div></div>
-<div class="finance-stage" data-stage="3" hidden><div class="finance-intro-layout"><header class="theory-header finance-hero"><p class="eyebrow">TUM · RL workshop · Two-period portfolio</p><h1>Evaluate a contingent portfolio policy</h1><p class="finance-lead">Choose a complete policy before the first outcome is known, then compare its expected terminal wealth with the Bellman-optimal policy.</p></header><section class="theory-section"><div class="theory-section-title"><span>1</span><div><h2>Choose your policy</h2><p>A policy specifies an action for each observable state, not just one realized path.</p></div></div><div class="tp-choice-grid"><label class="tp-select" for="tp-policy-initial">Today<select id="tp-policy-initial"><option value="0">100% cash</option><option value="1">100% stocks</option></select></label><label class="tp-select" for="tp-policy-good">Month 6 if good<select id="tp-policy-good"><option value="0">100% cash</option><option value="1">100% stocks</option></select></label><label class="tp-select" for="tp-policy-bad">Month 6 if bad<select id="tp-policy-bad"><option value="0">100% cash</option><option value="1">100% stocks</option></select></label></div><div class="lab-buttons"><button type="button" class="button primary" id="tp-evaluate">Evaluate policy</button><button type="button" class="button secondary" id="tp-reset">Reset</button></div><div id="tp-evaluation" class="tp-result" role="status" aria-live="polite"></div></section><section class="theory-section"><div class="theory-section-title"><span>2</span><div><h2>What changes when the model is unknown?</h2><p>From a known transition model to learning from observed rewards.</p></div></div><p>Here we know the probabilities and conditional expected rewards, so we can solve the finite-horizon Bellman recursion exactly. In real markets, these quantities are not known. Model-free Q-learning estimates action values from sampled experiences rather than explicitly calculating the expectation under a known model.</p><p>One realized investment path does not reveal the optimal policy. The Apple case uses a longer historical sample and adds momentum signals, transaction costs and a different reward objective.</p><a class="button primary" href="finance.html#apple-0">Continue to Apple</a></section></div></div>
-</div>
     <div class="finance-view" id="finance-overview" data-finance-panel="0" hidden>
     <div class="finance-intro-layout"><header class="theory-header finance-hero">
       <p class="eyebrow">TUM · RL workshop · Apple scenario</p>
       <h1>Q-learning for weekly portfolio allocation</h1>
-      <p class="finance-lead">The two-period example solved a known market model by backward induction. Now the model is unknown: each week the agent chooses how much to hold in Apple stock versus cash and learns from historical observations. It sees <strong>short- and long-horizon momentum</strong>, and learns from returns, transaction costs, and an optional downside penalty.</p>
+      <p class="finance-lead">The slides solve a known market model by backward induction. Here the model is unknown: each week the agent chooses how much to hold in Apple stock versus cash and learns from historical observations. It sees <strong>short- and long-horizon momentum</strong>, and learns from returns, transaction costs, and an optional downside penalty.</p>
     </header>
 
 
@@ -109,7 +101,8 @@
       <button type="button" class="button small" data-finance-action="fast" data-for="apple">Fast step</button>
       <button type="button" class="button small" data-finance-action="ten" data-for="apple">10 steps</button>
       <button type="button" class="button small" id="finance-train" disabled>Start training</button>
-      <button type="button" class="button small ghost" id="finance-pause" disabled>Pause</button>
+      <button type="button" class="button small ghost" id="finance-pause" disabled>Stop training</button>
+      <button type="button" class="button small ghost" id="finance-reset">Reset</button>
     </div><div class="finance-transition-readout transition-readout" aria-live="polite"><div><small>Week</small><strong id="apple-read-date">—</strong></div><div><small>State</small><strong id="apple-read-state">—</strong></div><div><small>Action</small><strong id="apple-read-action">—</strong></div><div><small>Reward</small><strong id="apple-read-reward">—</strong></div><div><small>Pass reward</small><strong id="apple-read-pass">0.00%</strong></div></div></div>
         <p class="finance-playback-note">Steps are historical training weeks; Start replays the training period.</p>
         <div class="finance-guide" id="finance-guide" hidden>
@@ -135,25 +128,16 @@
           <label class="finance-control finance-compact"><span><strong>Learning rate α</strong><output id="alpha-output" for="alpha-slider">0.15</output></span><input id="alpha-slider" type="range" min="0.05" max="0.50" step="0.05" value="0.15"><small>How much one observed reward changes a Q-value.</small></label>
           <label class="finance-control finance-compact"><span><strong>Future reward discount γ</strong><output id="gamma-output" for="gamma-slider">0.90</output></span><input id="gamma-slider" type="range" min="0" max="0.99" step="0.01" value="0.90"><small>How much future rewards count in the objective and Bellman target.</small></label>
           <label class="finance-control finance-compact"><span><strong>Initial exploration ε</strong><output id="epsilon-output" for="epsilon-slider">25%</output></span><input id="epsilon-slider" type="range" min="0.05" max="0.60" step="0.05" value="0.25"><small>Probability of trying a random allocation initially; decays to 3% during training.</small></label>
-          <div class="finance-control-section-label">2 · Choose how to watch</div>
-          <div class="finance-presets"><p><strong>Compare training configurations</strong> · choosing a preset resets the Q-table to zero</p><div>
-          <button type="button" class="button small" data-finance-preset="baseline">Baseline · 10 bps</button>
-          <button type="button" class="button small" data-finance-preset="aggressive">No costs · no downside penalty</button>
-          <button type="button" class="button small" data-finance-preset="shortHorizon">Low γ · same costs</button>
-          <button type="button" class="button small" data-finance-preset="defensive">Defensive · 50 bps + higher penalty</button>
-          </div></div>
-          <label class="finance-select-control" for="finance-budget">Training duration <select id="finance-budget"><option value="50">50 replay passes</option><option value="100">100 replay passes</option><option value="250">250 replay passes</option><option value="500" selected>500 replay passes</option></select></label>
           <label class="finance-select-control" for="finance-speed">Animation speed <select id="finance-speed"><option value="1">Slow · 1 week/frame</option><option value="8">Careful · 8 weeks/frame</option><option value="64" selected>Normal · 1 pass/frame</option><option value="256">Fast · 4 passes/frame</option></select></label>
           
-          <div class="finance-progress-details"><span id="finance-progress-label">Ready to start</span><strong id="finance-progress-percent">0%</strong></div>
-          <div class="finance-progress-track" role="progressbar" id="finance-progress" aria-label="Training progress" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0"><span id="finance-progress-fill"></span></div>
-          <button id="finance-reset" class="button secondary finance-action" type="button">↺ Reset training</button>
+          <div class="finance-progress-details"><span id="finance-progress-label">Ready to start</span><strong id="finance-progress-percent">0 / 64 weeks</strong></div>
+          <div class="finance-progress-track" role="progressbar" id="finance-progress" aria-label="Current training pass" aria-valuemin="0" aria-valuemax="64" aria-valuenow="0"><span id="finance-progress-fill"></span></div>
           <p id="finance-status" class="finance-status" role="status" aria-live="polite">Ready. Choose the settings above, then press Start training.</p>
           <p class="finance-small">Changing the learning settings resets training. Speed can be changed while the animation is playing. Only 64 distinct historical weeks update the Q-table; later observations are held out for testing.</p>
         </aside>
         <div class="finance-dashboard">
           <div class="finance-metric-row finance-learning-metrics">
-            <article class="finance-stat"><small>Replay passes completed</small><strong id="stat-episodes">0 / 500</strong><span id="stat-week-progress">0 of 64 weeks in current pass</span></article>
+            <article class="finance-stat"><small>Replay passes completed</small><strong id="stat-episodes">0 passes</strong><span id="stat-week-progress">0 of 64 weeks in current pass</span></article>
             <article class="finance-stat"><small>Training reward · last pass</small><strong id="stat-training-reward">—</strong><span>Undiscounted reward sum; not compounded return</span></article>
             <article class="finance-stat"><small>Exploration probability</small><strong id="stat-exploration">25%</strong><span>Chance of random action this pass</span></article><article class="finance-stat"><small>Latest weekly RL reward</small><strong id="stat-last-reward">—</strong><span>Updates after each observed decision</span></article>
           </div>
@@ -229,7 +213,8 @@
       <button type="button" class="button small" data-finance-action="fast" data-for="microsoft">Fast step</button>
       <button type="button" class="button small" data-finance-action="ten" data-for="microsoft">10 steps</button>
       <button type="button" class="button small" id="ch-start" disabled>Start training</button>
-      <button type="button" class="button small ghost" id="ch-pause" disabled>Pause</button>
+      <button type="button" class="button small ghost" id="ch-pause" disabled>Stop training</button>
+      <button type="button" class="button small ghost" id="ch-reset">Reset</button>
     </div><div class="finance-transition-readout transition-readout" aria-live="polite"><div><small>Week</small><strong id="msft-read-date">—</strong></div><div><small>State</small><strong id="msft-read-state">—</strong></div><div><small>Action</small><strong id="msft-read-action">—</strong></div><div><small>Reward</small><strong id="msft-read-reward">—</strong></div><div><small>Pass reward</small><strong id="msft-read-pass">0.00%</strong></div></div></div>
         <p class="finance-playback-note">Steps are historical training weeks; Start replays the training period.</p>
       <div class="finance-guide" id="ch-guide" hidden>
@@ -251,17 +236,16 @@
             <label class="ch-slider"><span>Discount factor γ <output id="ch-gamma-out">0.90</output></span><input id="ch-gamma" type="range" min="0" max="0.99" step="0.01" value="0.90"><small>How much future estimated rewards affect today's action values</small></label>
             <label class="ch-slider"><span>Starting exploration ε <output id="ch-epsilon-out">0.25</output></span><input id="ch-epsilon" type="range" min="0" max="0.80" step="0.01" value="0.25"><small>Chance of random action, linearly decaying toward 3%</small></label>
             <div class="ch-fields">
-              <label><span>Training passes</span><select id="ch-budget"><option>25</option><option>50</option><option selected>100</option><option>200</option><option>300</option></select></label>
               <label><span>Playback speed</span><select id="ch-speed"><option value="25">Slow · see weekly updates</option><option value="350" selected>Normal · live</option><option value="1500">Fast · overview</option></select></label>
             </div>
-            <div class="finance-hidden-controls" hidden><button id="ch-week" disabled>Step 1 week</button><button id="ch-reset">Reset</button></div>
+            <div class="finance-hidden-controls" hidden><button id="ch-week" disabled>Step 1 week</button></div>
             <button type="button" class="button secondary" id="ch-defaults">Restore reference settings</button>
             <p class="finance-small" id="ch-runtime" role="status">Loading Python engine…</p>
             <div class="ch-experiment-note">Learning rate α and exploration ε change how the agent learns; the discount factor γ changes the discounted optimization objective. The market observations, cost rule and immediate reward function remain fixed when these settings change.</div>
           </aside>
           <div class="ch-live">
-            <div class="ch-live-top"><div><p class="eyebrow">Live Python · Q-learning</p><h3 id="ch-live-title">Ready to learn</h3></div><strong id="ch-passes">0 / 100</strong></div>
-            <div class="ch-progress" role="progressbar" id="ch-progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="ch-progress-fill"></span></div>
+            <div class="ch-live-top"><div><p class="eyebrow">Q-learning</p><h3 id="ch-live-title">Ready to learn</h3></div><strong id="ch-passes">0 passes</strong></div>
+            <small class="finance-progress-caption">Current pass</small><div class="ch-progress" role="progressbar" id="ch-progress" aria-label="Current training pass" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="ch-progress-fill"></span></div>
             <div class="ch-live-stats">
               <div><small>Current pass · reward sum</small><strong id="ch-running-reward">0</strong></div>
               <div><small>Last pass · reward sum</small><strong id="ch-last-reward">—</strong></div>
@@ -279,7 +263,7 @@
       </div><div class="finance-stage" data-stage="3" hidden>
       <section class="finance-section ch-section ch-validation">
         <header class="ch-section-heading"><p class="eyebrow">03 · Evaluate and compare</p><h2>Comparison of learned policies</h2><p>Evaluate a frozen policy on 2020–2022. Save several runs, then compare two of them side by side. There is no score target or attempt limit—though every new validation attempt makes that period less independent.</p></header>
-        <div class="ch-validate-actions"><button type="button" class="button primary" id="ch-validate" disabled>Save run + evaluate on validation</button><span id="ch-validation-status">Complete at least one training pass first.</span></div>
+        <div class="ch-validate-actions"><button type="button" class="button primary" id="ch-validate" disabled>Evaluate frozen policy</button><span id="ch-validation-status">Complete at least one training pass first. Each evaluation saves a run for later comparison.</span></div>
         <div class="ch-hidden-results" id="ch-validation-results"><p class="finance-small">No result yet. You will compare risk, return, Sharpe, drawdown and calendar-year behavior against buy-and-hold Microsoft, 50% MSFT, cash and a momentum rule.</p></div>
         <h3 class="ch-subheading">Your experiment notebook</h3>
         <div class="ch-log" id="ch-log"><p class="finance-small">No saved experiments. Train with one configuration and click Save run + evaluate.</p></div>
@@ -329,7 +313,8 @@
       <button type="button" class="button small" data-finance-action="fast" data-for="multi">Fast step</button>
       <button type="button" class="button small" data-finance-action="ten" data-for="multi">10 steps</button>
       <button type="button" class="button small" id="ma-start" disabled>Start training</button>
-      <button type="button" class="button small ghost" id="ma-pause" disabled>Pause</button>
+      <button type="button" class="button small ghost" id="ma-pause" disabled>Stop training</button>
+      <button type="button" class="button small ghost" id="ma-reset">Reset</button>
     </div><div class="finance-transition-readout transition-readout" aria-live="polite"><div><small>Week</small><strong id="multi-read-date">—</strong></div><div><small>State</small><strong id="multi-read-state">—</strong></div><div><small>Action</small><strong id="multi-read-action">—</strong></div><div><small>Reward</small><strong id="multi-read-reward">—</strong></div><div><small>Pass reward</small><strong id="multi-read-pass">0.00%</strong></div></div></div>
         <p class="finance-playback-note">Steps are historical training weeks; Start replays the training period.</p>
       <div class="finance-guide" id="ma-guide" hidden>
@@ -348,13 +333,12 @@
           <label class="ch-slider"><span>Learning rate α <output id="ma-alpha-out">0.15</output></span><input id="ma-alpha" type="range" min="0.02" max="0.50" step="0.01" value="0.15"></label>
           <label class="ch-slider"><span>Discount factor γ <output id="ma-gamma-out">0.90</output></span><input id="ma-gamma" type="range" min="0" max="0.99" step="0.01" value="0.90"></label>
           <label class="ch-slider"><span>Exploration ε <output id="ma-epsilon-out">0.25</output></span><input id="ma-epsilon" type="range" min="0" max="0.80" step="0.01" value="0.25"></label>
-          <label><strong>Training passes</strong><select id="ma-budget"><option>25</option><option selected>100</option><option>250</option><option>400</option></select></label>
           <label><strong>Playback</strong><select id="ma-speed"><option value="20">Slow · individual weeks</option><option value="350" selected>Normal</option><option value="1200">Fast</option></select></label>
-          <div class="finance-hidden-controls" hidden><button id="ma-step" disabled>Step 1 week</button><button id="ma-reset">Reset</button></div>
+          <div class="finance-hidden-controls" hidden><button id="ma-step" disabled>Step 1 week</button></div>
           <p class="finance-small" id="ma-runtime" role="status">Waiting for Python runtime…</p>
         </aside><article class="ma-console">
-          <div class="ch-live-top"><div><p class="eyebrow">Live Python · Q-learning</p><h3 id="ma-title">Ready to learn</h3></div><strong id="ma-passes">0 / 100</strong></div>
-          <div class="ch-progress" role="progressbar" id="ma-progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="ma-progress-fill"></span></div>
+            <div class="ch-live-top"><div><p class="eyebrow">Q-learning</p><h3 id="ma-title">Ready to learn</h3></div><strong id="ma-passes">0 passes</strong></div>
+            <small class="finance-progress-caption">Current pass</small><div class="ch-progress" role="progressbar" id="ma-progress" aria-label="Current training pass" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="ma-progress-fill"></span></div>
           <div class="ma-run-status"><div><small>Current pass · reward sum</small><strong id="ma-reward">0.000</strong></div><div><small>Latest pass · reward sum</small><strong id="ma-last-reward">—</strong></div><div><small>Last Q update</small><strong id="ma-q-update">—</strong></div></div>
           <div class="ch-chart-head"><span>Reward per completed training pass</span><span><i class="ch-dot ch-raw"></i>Exploring agent <i class="ch-dot ch-full"></i>Greedy training</span></div>
           <svg id="ma-reward-chart" viewBox="0 0 780 265" aria-label="Multi-asset reward versus training passes" role="img"></svg>
@@ -365,7 +349,7 @@
       </div><div class="finance-stage" data-stage="3" hidden>
       <section class="finance-section ma-section">
         <header class="ch-section-heading"><p class="eyebrow">04 · Compare risk and regimes</p><h2>Evaluation by calendar year</h2><p>Compare the frozen agent with 100% SPY, 100% TLT, a fixed 50/50 portfolio, and cash. Returns, drawdowns and volatility are evaluated on the same observations and fixed 10 bps rebalancing-cost rule.</p></header>
-        <button class="button primary" id="ma-validate" disabled>Evaluate 2020–2022</button>
+        <button class="button primary" id="ma-validate" disabled>Evaluate frozen policy</button>
         <div class="ch-hidden-results" id="ma-validation"><p class="finance-small">Complete a training pass and evaluate. The goal is to investigate trade-offs, not to beat SPY in every period.</p></div>
         <div id="ma-run-log" class="ch-hidden-results"><p class="finance-small">No saved validation experiments yet.</p></div>
         <p class="ma-study-notes"><strong>Optional challenge:</strong> Compare the learned policy with a simple 50/50 SPY–TLT allocation. Does the agent avoid the simultaneous equity-and-bond drawdown in 2022? If not, what does that tell you about four-week signals and model-free learning?</p>
@@ -498,7 +482,7 @@ class PortfolioAgent:
         self.last = None
 
     def epsilon(self):
-        fraction = min(self.budget - 1, self.passes) / max(1, self.budget - 1)
+        fraction = min(99, self.passes) / 99
         return self.initial_epsilon + (min(0.03, self.initial_epsilon) - self.initial_epsilon) * fraction
 
     def state_id(self, t, previous):
@@ -521,8 +505,6 @@ class PortfolioAgent:
         return total
 
     def step(self):
-        if self.passes >= self.budget:
-            return False
         t = self.train_t[self.position]
         previous = self.prev
         state = self.state_id(t, previous)
@@ -637,7 +619,7 @@ class MicrosoftChallengeAgent(PortfolioAgent):
 
     Reuses exactly the original Bellman / Q-learning implementation.
     Dates / asset data are separate from the Apple teaching example.
-    Participants may tune only alpha, gamma, epsilon, and training budget.
+    Participants may tune alpha, gamma, and epsilon.
     Transaction costs, reward-risk preference and seed are fixed by the task.
     """
     CHALLENGE_COST_BPS = 10.0
@@ -792,7 +774,7 @@ def _lab_trained_copy(agent, seed):
     new_agent = MicrosoftChallengeAgent(agent.prices, agent.dates, **_lab_parameters(agent))
     new_agent.seed = int(seed)
     new_agent.reset()
-    new_agent.step_many(len(new_agent.train_t) * new_agent.budget)
+    new_agent.step_many(len(new_agent.train_t) * agent.passes)
     return new_agent
 
 
@@ -933,7 +915,7 @@ class MultiAssetAgent:
         return (int(self.s_up[t])*2 + int(self.t_up[t]))*6+prev
 
     def eps(self):
-        f=min(self.budget-1,self.passes)/max(1,self.budget-1)
+        f=min(99,self.passes)/99
         return self.initial_epsilon+(min(.03,self.initial_epsilon)-self.initial_epsilon)*f
 
     def payoff(self,action,prev,t):
@@ -956,7 +938,6 @@ class MultiAssetAgent:
         return result
 
     def step(self):
-        if self.passes>=self.budget:return False
         t=self.train_t[self.position];s=self.state_id(t,self.prev)
         if self.rng.random()<self.eps():a=int(self.rng.random()*6)
         else:a=greedy(self.q[s],self.rng)
@@ -1054,7 +1035,7 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
 
 "use strict";
 /* Browser-based tabular Q-learning. Replay training weeks to reveal the mechanism.
-   500 passes are not 500 independent historical observations.
+   Replaying passes does not create independent historical observations.
    The held-out 28 weeks do not appear in Q-learning updates. */
 (function () {
   const data = FINANCE_MARKET_DATA;
@@ -1084,15 +1065,14 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
     const max=Math.max(...row);
     return row.findIndex(v=>Math.abs(v-max)<1e-12);
   }
-  const budget = () => Number($("finance-budget").value);
   const alpha = () => Number($("alpha-slider").value);
   const gamma = () => Number($("gamma-slider").value);
   const initialEpsilon = () => Number($("epsilon-slider").value);
-  const epsilon = pass => initialEpsilon() + (.03-initialEpsilon())*Math.min(budget()-1,pass)/Math.max(1,budget()-1);
+  const epsilon = pass => initialEpsilon() + (Math.min(.03,initialEpsilon())-initialEpsilon())*Math.min(99,pass)/99;
   const costs = () => Number($("cost-slider").value)/10000;
   const downsideWeight = () => Number($("risk-slider").value);
   const settings = () => ({cost_bps:Number($("cost-slider").value),risk:downsideWeight(),
-    alpha:alpha(),gamma:gamma(),epsilon:initialEpsilon(),budget:budget(),seed:17});
+    alpha:alpha(),gamma:gamma(),epsilon:initialEpsilon(),seed:17});
 
   function callPython(action, fields={}) {
     if (!pythonReady || !pyodideRuntime) throw Error("Python engine is not ready");
@@ -1152,12 +1132,11 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
     renderAll();
   }
   function startPlayback() {
-    if(!pythonReady||playing||model.passes>=budget()) return;
+    if(!pythonReady||playing) return;
     playing=true;comparison=null;renderAll();
     playTimer=setInterval(()=>{
       try {
         model=callPython("step",{count:Number($("finance-speed").value)});
-        if(model.passes>=budget()) stopPlayback();
         renderAll();
       } catch(err) {stopPlayback();reportError(err);}
     },TICK_MS);
@@ -1178,7 +1157,7 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
       pyodideRuntime.runPython(document.getElementById("finance-python-source").textContent);
       pythonReady=true;
       model=callPython("init",{prices:prices, dates:data.map(x=>x.date),params:settings()});
-      $("finance-runtime").textContent="Python engine active · Pyodide · Same asset_agent.py as the notebook";
+      $("finance-runtime").textContent="Python engine ready";
       resetLearning();
       document.dispatchEvent(new Event("finance-python-ready"));
     } catch(err) {
@@ -1187,60 +1166,49 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
       $("finance-status").textContent="Python failed to load: "+String(err.message || err);
     }
   }
-  function choosePreset(which) {
-    const presets={baseline:{"cost-slider":10,"risk-slider":.5,"alpha-slider":.15,"gamma-slider":.9,"epsilon-slider":.25},
-      aggressive:{"cost-slider":0,"risk-slider":0,"alpha-slider":.15,"gamma-slider":.9,"epsilon-slider":.25},
-      shortHorizon:{"cost-slider":10,"risk-slider":.5,"alpha-slider":.15,"gamma-slider":.1,"epsilon-slider":.25},
-      defensive:{"cost-slider":50,"risk-slider":2,"alpha-slider":.15,"gamma-slider":.9,"epsilon-slider":.25}};
-    Object.entries(presets[which]).forEach(([id,val])=>$(id).value=String(val));
-    resetLearning();
-  }
   function renderAll() {
-    $("stat-episodes").textContent=`${model.passes} / ${budget()}`;
+    $("stat-episodes").textContent=`${model.passes} passes`;
     $("stat-week-progress").textContent=`${model.position} of ${trainIndices.length} weeks in current pass`;
     $("stat-training-reward").textContent=model.history.length?fmt(model.history[model.history.length-1],3):"—";
     $("stat-exploration").textContent=`${(epsilon(model.passes)*100).toFixed(1)}%`;
     $("stat-last-reward").textContent=model.last?fmt(model.last.reward,4):"—";
-    $("finance-learning-counter").textContent=`${model.passes} / ${budget()} passes`;
+    $("finance-learning-counter").textContent=`${model.passes} passes`;
     const done = model.passes*trainIndices.length + model.position;
-    const total = budget()*trainIndices.length;
-    const progress = Math.max(0,Math.min(1,done/total));
+    const progress = model.position/trainIndices.length;
     $("finance-progress-fill").style.width=`${(100*progress).toFixed(2)}%`;
-    $("finance-progress-label").textContent=playing ? `Training… pass ${Math.min(budget(),model.passes+1)} of ${budget()}` : model.passes>=budget() ? "Training complete" : done ? "Paused / ready to resume" : "Ready to start";
-    $("finance-progress-percent").textContent=`${(progress*100).toFixed(1)}%`;
-    $("finance-progress").setAttribute("aria-valuemax",String(budget()));
-    $("finance-progress").setAttribute("aria-valuenow",String(model.passes+model.position/trainIndices.length));
-    $("finance-train").textContent=playing ? "▶ Training in progress" : done ? "▶ Resume training" : "▶ Start training";
-    $("finance-train").disabled=!pythonReady||playing||model.passes>=budget();
+    $("finance-progress-label").textContent=playing ? `Training · pass ${model.passes+1}` : done ? "Stopped · ready to continue" : "Ready to start";
+    $("finance-progress-percent").textContent=`${model.position} / ${trainIndices.length} weeks`;
+    $("finance-progress").setAttribute("aria-valuemax",String(trainIndices.length));
+    $("finance-progress").setAttribute("aria-valuenow",String(model.position));
+    $("finance-train").textContent=playing ? "Training…" : done ? "Continue training" : "Start training";
+    $("finance-train").disabled=!pythonReady||playing;
     $("finance-pause").disabled=!playing;
-    ["cost-slider","risk-slider","alpha-slider","gamma-slider","epsilon-slider","finance-budget"].forEach(id=>$(id).disabled=playing);
-    $("finance-status").textContent=model.passes>=budget()
-      ? `${budget()} replay passes complete. The agent has revisited the same ${trainIndices.length} training weeks; now freeze and evaluate.`
-      : playing ? `Learning live · ${model.passes} finished passes, week ${model.position}/${trainIndices.length}. The Q-table changes on each observed weekly transition.`
-      : model.passes||model.position ? `Paused · ${model.passes} finished passes, week ${model.position}/${trainIndices.length}. Press Resume or step through a week.`
+    ["cost-slider","risk-slider","alpha-slider","gamma-slider","epsilon-slider"].forEach(id=>$(id).disabled=playing);
+    $("finance-status").textContent=playing ? `Learning live · ${model.passes} finished passes, week ${model.position}/${trainIndices.length}. The Q-table changes on each observed weekly transition.`
+      : model.passes||model.position ? `Stopped · ${model.passes} finished passes, week ${model.position}/${trainIndices.length}. Press Continue or step through a week.`
       : "Ready · Choose the parameters, then press Start training.";
     $("finance-evaluate").disabled=!pythonReady||playing||!model.passes;
-    $("finance-step").disabled=!pythonReady||playing||model.passes>=budget();
+    $("finance-step").disabled=!pythonReady||playing;
     renderLearningChart();renderPolicySnapshot();
     renderComparison();
-    window.renderFinanceBoards?.('apple',model.q,model.last,!playing&&model.passes<budget(),{currentReward:model.currentReward,date:model.last?data[model.last.t].date:null});
+    window.renderFinanceBoards?.('apple',model.q,model.last,!playing,{currentReward:model.currentReward,date:model.last?data[model.last.t].date:null});
   }
   function renderLearningChart() {
     const svg=$("finance-learning-chart");
     const h=model.history,g=model.greedyHistory;
     if(!h.length) {
-      svg.innerHTML='<line x1="69" x2="738" y1="241" y2="241" class="finance-chart-grid"/><text x="69" y="269" class="finance-chart-label">0</text><text x="738" y="269" text-anchor="end" class="finance-chart-label">'+budget()+' passes</text><text x="380" y="130" text-anchor="middle" class="finance-empty-chart">Press Start training to watch rewards evolve live</text>';
+      svg.innerHTML='<line x1="69" x2="738" y1="241" y2="241" class="finance-chart-grid"/><text x="69" y="269" class="finance-chart-label">0</text><text x="738" y="269" text-anchor="end" class="finance-chart-label">0 passes</text><text x="380" y="130" text-anchor="middle" class="finance-empty-chart">Press Start training to watch rewards evolve live</text>';
       return;
     }
     const all=h.concat(g);
     let min=Math.min(0,...all),max=Math.max(0,...all);
     const pad=Math.max(.005,(max-min)*.12);min-=pad;max+=pad;
     const L=69,R=738,T=20,B=241;
-    const xx=i=>L+(R-L)*(i+1)/budget();
+    const xx=i=>L+(R-L)*(i+1)/Math.max(1,h.length);
     const yy=v=>B-(B-T)*(v-min)/(max-min);
     let html="";
     for(let i=0;i<5;i++) {const v=min+(max-min)*i/4,y=yy(v);html+=`<line x1="${L}" y1="${y}" x2="${R}" y2="${y}" class="finance-chart-grid"/><text x="${L-10}" y="${y+4}" text-anchor="end" class="finance-chart-label">${v.toFixed(2)}</text>`;}
-    html+=`<text x="${L}" y="${B+21}" text-anchor="start" class="finance-chart-label">0</text><text x="${R}" y="${B+21}" text-anchor="end" class="finance-chart-label">${budget()} replay passes</text>`;
+    html+=`<text x="${L}" y="${B+21}" text-anchor="start" class="finance-chart-label">0</text><text x="${R}" y="${B+21}" text-anchor="end" class="finance-chart-label">${model.passes} replay passes</text>`;
     const cursorX=xx(h.length-1);
     html+=`<line x1="${cursorX}" x2="${cursorX}" y1="${T}" y2="${B}" stroke="#b1bdc0" stroke-width="1.5" stroke-dasharray="5 5"/>`;
     const avg=h.map((_,i)=>{const vals=h.slice(Math.max(0,i-19),i+1);return vals.reduce((a,b)=>a+b,0)/vals.length;});
@@ -1325,17 +1293,16 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
   window.financeGuidedSnapshot ??= {};
   window.financeGuidedSnapshot.apple = () => ({last:model?.last,alpha:alpha(),gamma:gamma(),stockReturn:model?.last?returns[model.last.t]:null});
   window.financeAdvance.apple = weeks => {
-    if (!pythonReady || playing || model.passes >= budget()) return;
-    runWeeks(Math.min(weeks,(budget()-model.passes)*trainIndices.length-model.position));
+    if (!pythonReady || playing) return;
+    runWeeks(weeks);
   };
   $("finance-step").addEventListener("click",()=>{if (!playing)runWeeks(1);});
   $("finance-train").addEventListener("click",startPlayback);
   $("finance-pause").addEventListener("click",pausePlayback);
   $("finance-evaluate").addEventListener("click",evaluateFrozen);
   $("finance-reset").addEventListener("click",resetLearning);
-  ["cost-slider","risk-slider","alpha-slider","gamma-slider","epsilon-slider","finance-budget"].forEach(id=>$(id).addEventListener("input",resetLearning));
+  ["cost-slider","risk-slider","alpha-slider","gamma-slider","epsilon-slider"].forEach(id=>$(id).addEventListener("input",resetLearning));
   $("finance-week").addEventListener("change",renderDecision);
-  document.querySelectorAll("[data-finance-preset]").forEach(b=>b.addEventListener("click",()=>choosePreset(b.dataset.financePreset)));
   renderRunHistory();
   initializePython();
 })();
@@ -1343,19 +1310,17 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
 "use strict";
 /* Switch between four control rooms; earlier stage hashes resolve here. */
 (() => {
-  const scenarios = {"two-period": 7, apple: 0, microsoft: 5, multi: 6};
+  const scenarios = {apple: 0, microsoft: 5, multi: 6};
   const stages = ["Introduction", "Environment", "Q-learning", "Evaluation"];
   const $ = id => document.getElementById(id);
   const tabs = [...document.querySelectorAll("[data-finance-view]")];
   const selectors = [...document.querySelectorAll("[data-scenario]")];
   const panels = [...document.querySelectorAll("[data-finance-panel]")];
-  let scenario = "two-period", stage = 0;
+  let scenario = "apple", stage = 2;
   function show(nextScenario, nextStage, history = true) {
     if (!(nextScenario in scenarios) || !Number.isInteger(nextStage) || nextStage < 0 || nextStage > 3) return;
     scenario = nextScenario; stage = 2;
-    stages[2] = scenario === "two-period" ? "Bellman optimization" : "Q-learning";
-    tabs.find(b => b.dataset.financeView === "2").textContent = stages[2];
-    document.querySelector(".finance-engine-strip").hidden = scenario === "two-period";
+
     panels.forEach(panel => {
       const panelStage = Number(panel.dataset.financePanel);
       const active = scenario === "apple" ? panelStage === stage : panelStage === scenarios[scenario];
@@ -1382,7 +1347,7 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
     window.scrollTo({top: 0, behavior: "instant"});
   }
   function fromHash() {
-    const match = /^#(two-period|apple|microsoft|multi)-([0-3])$/.exec(location.hash);
+    const match = /^#(apple|microsoft|multi)-([0-3])$/.exec(location.hash);
     show(match?.[1] || "apple", 2, false);
   }
   selectors.forEach(button => button.addEventListener("click", () => show(button.dataset.scenario, 2)));
@@ -1408,14 +1373,14 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
 (() => {
   const $=id=>document.getElementById(id);
   const market=CHALLENGE_MARKET_DATA;
-  const WEIGHTS=[0,50,100], REFERENCE={alpha:.15,gamma:.90,epsilon:.25,budget:100};
+  const WEIGHTS=[0,50,100], REFERENCE={alpha:.15,gamma:.90,epsilon:.25};
   let ready=false,live=null,segments=null,timer=null,running=false,saved=[],lastSaved=null,
       finalUsed=false,selectedState=0,lastComparison=null;
   const argmax=row=>row.indexOf(Math.max(...row));
   const pct=(v,n=1)=>`${v>=0?'+':''}${(100*v).toFixed(n)}%`;
   const dec=(v,n=3)=>Number(v).toFixed(n);
   const cfg=()=>({alpha:Number($('ch-alpha').value),gamma:Number($('ch-gamma').value),
-    epsilon:Number($('ch-epsilon').value),budget:Number($('ch-budget').value)});
+    epsilon:Number($('ch-epsilon').value)});
   const call=(action,fields={})=>window.financeLabCommand(action,fields);
   const stateDesc=s=>{
     const group=Math.floor(s/3),previous=s%3;
@@ -1425,9 +1390,9 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
   function stop(){running=false;if(timer!==null){clearInterval(timer);timer=null;}}
   function displaySettings(){for(const id of ['alpha','gamma','epsilon'])$('ch-'+id+'-out').textContent=Number($('ch-'+id).value).toFixed(2);}
   function controls(){
-    const trainingFinished=live&&live.passes>=cfg().budget;
-    $('ch-start').disabled=!ready||running||trainingFinished;
-    $('ch-week').disabled=!ready||running||trainingFinished;
+    $('ch-start').textContent=live?.passes||live?.position?'Continue training':'Start training';
+    $('ch-start').disabled=!ready||running;
+    $('ch-week').disabled=!ready||running;
     $('ch-pause').disabled=!running;
     $('ch-reset').disabled=!ready;
     $('ch-validate').disabled=!ready||running||!live||live.passes<1;
@@ -1443,7 +1408,7 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
       $('ch-train-weeks').textContent=`${segments.trainWeeks} decisions`;
       $('ch-val-weeks').textContent=`${segments.validationWeeks} decisions`;
       $('ch-final-weeks').textContent=`${segments.finalWeeks} decisions`;
-      status('Real Python ready · the same Q-learning implementation used in the notebooks');
+      status('Ready to train on historical observations');
       render();
     }catch(e){status('Python initialization failed: '+String(e.message||e));}
   }
@@ -1457,17 +1422,16 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
     }catch(e){status('Reset error: '+String(e.message||e));}
   }
   function step(count){
-    if(!ready||!live||live.passes>=cfg().budget)return;
+    if(!ready||!live)return;
     try{live=call('step',{count});render();
-      if(live.passes>=cfg().budget){stop();status(`Training completed: ${live.passes} passes × ${segments.trainWeeks} repeated historical weeks.`);render();}
     }catch(e){stop();status('Training error: '+String(e.message||e));controls();}
   }
   function tick(){if(running)step(Number($('ch-speed').value));}
-  function start(){if(!ready||running||live?.passes>=cfg().budget)return;
+  function start(){if(!ready||running)return;
     running=true;status('Training in Python · watch values and policies update');controls();
     timer=setInterval(tick,90);tick();
   }
-  function pause(){stop();status('Paused. Inspect the selected Q-values or change settings to start a different experiment.');render();}
+  function pause(){stop();status('Training stopped. Inspect the Q-values or evaluate the frozen policy.');render();}
   // SVG plotting reads real traces returned by the Python engine.
   function svgPlot(id,series,budget,empty,formatY=v=>v.toFixed(2)){
     const svg=$(id),width=780,L=65,R=758,T=20,B=233;
@@ -1492,18 +1456,18 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
   function rewardChart(){
     const h=live.history,g=live.greedyHistory;
     const ma=h.map((_,i)=>{const recent=h.slice(Math.max(0,i-19),i+1);return recent.reduce((a,b)=>a+b,0)/recent.length;});
-    svgPlot('ch-training-chart',[{values:h,color:'#12674f'},{values:ma,color:'#b58b27'},{values:g,color:'#2f67bd'}],cfg().budget,'Start training to draw real reward curves');
+    svgPlot('ch-training-chart',[{values:h,color:'#12674f'},{values:ma,color:'#b58b27'},{values:g,color:'#2f67bd'}],Math.max(1,h.length),'Start training to draw real reward curves');
   }
   function render(){
     if(!ready||!live){controls();return;}
-    const budget=cfg().budget,progress=(live.passes*segments.trainWeeks+live.position)/(budget*segments.trainWeeks);
-    $('ch-passes').textContent=`${live.passes} / ${budget}`;
-    $('ch-live-title').textContent=running?'Learning from historical returns…':live.passes>=budget?'Training complete':(live.passes||live.position)?'Paused · inspect the agent':'Ready to learn';
+    const progress=live.position/segments.trainWeeks;
+    $('ch-passes').textContent=`${live.passes} passes`;
+    $('ch-live-title').textContent=running?'Learning from historical returns…':(live.passes||live.position)?'Stopped · inspect the agent':'Ready to learn';
     $('ch-progress-fill').style.width=`${Math.min(100,100*progress).toFixed(2)}%`;
     $('ch-progress').setAttribute('aria-valuenow',String(Math.round(100*progress)));
     $('ch-running-reward').textContent=dec(live.currentReward,3);
     $('ch-last-reward').textContent=live.history.length?dec(live.history.at(-1),3):'—';
-    const e=cfg().epsilon+(0.03-cfg().epsilon)*Math.min(budget-1,live.passes)/Math.max(1,budget-1);
+    const e=cfg().epsilon+(Math.min(.03,cfg().epsilon)-cfg().epsilon)*Math.min(99,live.passes)/99;
     $('ch-eps-live').textContent=`${(100*e).toFixed(1)}%`;
     $('ch-update').textContent=live.last?`${dec(live.last.oldQ,4)} → ${dec(live.last.updated,4)}`:'—';
     if(live.last){const z=live.last;
@@ -1512,7 +1476,7 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
     const counts=[0,0,0];live.q.forEach(row=>counts[argmax(row)]++);
     $('ch-policy').textContent=`Across 12 states, the current greedy policy chooses cash in ${counts[0]}, 50% MSFT in ${counts[1]}, and 100% MSFT in ${counts[2]}. Ties are broken toward cash.`;
     rewardChart();controls();
-    window.renderFinanceBoards?.('msft',live.q,live.last,!running&&live.passes<budget,{currentReward:live.currentReward,date:live.last?market[live.last.t].date:null});
+    window.renderFinanceBoards?.('msft',live.q,live.last,!running,{currentReward:live.currentReward,date:live.last?market[live.last.t].date:null});
   }
   const fnum=(x,n=2)=>x==null?'—':Number(x).toFixed(n);
   function briefTable(rows){
@@ -1606,7 +1570,7 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
     try{await navigator.clipboard.writeText(text);$('ch-copy').textContent='Copied';}
     catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();$('ch-copy').textContent='Copied';}
   }
-  for(const p of ['alpha','gamma','epsilon','budget'])$('ch-'+p).addEventListener('input',reset);
+  for(const p of ['alpha','gamma','epsilon'])$('ch-'+p).addEventListener('input',reset);
   document.addEventListener('finance-state-select',e=>{if(e.detail.kind==='msft')selectedState=e.detail.state;});
   $('ch-defaults').addEventListener('click',()=>{for(const [p,v]of Object.entries(REFERENCE))$('ch-'+p).value=v;reset();});
   $('ch-start').addEventListener('click',start);$('ch-pause').addEventListener('click',pause);
@@ -1614,8 +1578,8 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
   window.financeGuidedSnapshot ??= {};
   window.financeGuidedSnapshot.msft = () => ({last:live?.last,alpha:cfg().alpha,gamma:cfg().gamma});
   window.financeAdvance.microsoft = weeks => {
-    if (!ready || running || live.passes >= cfg().budget) return;
-    step(Math.min(weeks,(cfg().budget-live.passes)*segments.trainWeeks-live.position));
+    if (!ready || running) return;
+    step(weeks);
   };
   $('ch-week').addEventListener('click',()=>step(1));$('ch-reset').addEventListener('click',reset);
   $('ch-validate').addEventListener('click',validation);$('ch-compare').addEventListener('click',compare);
@@ -1640,7 +1604,7 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
   const displayPct=v=>`${v>=0?'+':''}${(100*v).toFixed(1)}%`;
   const fnum=v=>v==null?'—':Number(v).toFixed(2);
   const cfg=()=>({alpha:Number($('ma-alpha').value),gamma:Number($('ma-gamma').value),
-    epsilon:Number($('ma-epsilon').value),budget:Number($('ma-budget').value),seed:17});
+    epsilon:Number($('ma-epsilon').value),seed:17});
   const call=(action,args={})=>window.financeMultiCommand(action,args);
   let ready=false,running=false,timer=null,live=null,selectedState=0,finalUsed=false,saved=[];
   const best=row=>row.indexOf(Math.max(...row));
@@ -1648,9 +1612,9 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
   function status(s){$('ma-runtime').textContent=s;}
   function stop(){running=false;if(timer!==null){clearInterval(timer);timer=null;}}
   function controls(){
-    const finished=live?.passes>=cfg().budget;
-    $('ma-start').disabled=!ready||running||finished;
-    $('ma-step').disabled=!ready||running||finished;
+    $('ma-start').textContent=live?.passes||live?.position?'Continue training':'Start training';
+    $('ma-start').disabled=!ready||running;
+    $('ma-step').disabled=!ready||running;
     $('ma-pause').disabled=!running;
     $('ma-reset').disabled=!ready;
     $('ma-validate').disabled=!ready||running||!live?.passes;
@@ -1672,13 +1636,12 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
     catch(e){status('Reset error: '+String(e.message||e));}
   }
   function step(n){
-    if(!ready||live.passes>=cfg().budget)return;
+    if(!ready)return;
     try{live=call('step',{count:n});render();
-      if(live.passes>=cfg().budget){stop();status(`Completed ${live.passes} training passes; each pass replayed ${live.trainWeeks} historical weeks.`);render();}
     }catch(e){stop();status('Training error: '+String(e.message||e));controls();}
   }
   function start(){
-    if(!ready||running||live.passes>=cfg().budget)return;
+    if(!ready||running)return;
     running=true;status('Training the real Python Q-learning agent…');controls();
     timer=setInterval(()=>{if(running)step(Number($('ma-speed').value));},90);
     step(Number($('ma-speed').value));
@@ -1707,9 +1670,9 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
   }
   function render(){
     if(!ready){controls();return;}
-    const budget=cfg().budget,progress=(live.passes*live.trainWeeks+live.position)/(budget*live.trainWeeks);
-    $('ma-passes').textContent=`${live.passes} / ${budget}`;
-    $('ma-title').textContent=running?'Learning from historical ETF returns…':live.passes>=budget?'Training complete':(live.passes||live.position)?'Paused · inspect results':'Ready to learn';
+    const progress=live.position/live.trainWeeks;
+    $('ma-passes').textContent=`${live.passes} passes`;
+    $('ma-title').textContent=running?'Learning from historical ETF returns…':(live.passes||live.position)?'Stopped · inspect results':'Ready to learn';
     $('ma-progress-fill').style.width=`${Math.min(100,progress*100).toFixed(2)}%`;
     $('ma-progress').setAttribute('aria-valuenow',String(Math.round(progress*100)));
     $('ma-reward').textContent=live.currentReward.toFixed(3);
@@ -1718,9 +1681,9 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
     const z=live.last;
     $('ma-last-decision').textContent=z?`Realized ${z.date}: ${stateDesc(z.state)}; chose ${actions[z.action]}; reward ${displayPct(z.reward)}; TD error ${z.td.toFixed(4)}. A later market return determines the reward.`:'Step through a week to see an action and its Q-learning update.';
     plot('ma-reward-chart',[{values:live.history,color:'#12674f'},
-        {values:live.greedyHistory,color:'#2f67bd'}],budget,'Start training to see reward curves');
+        {values:live.greedyHistory,color:'#2f67bd'}],Math.max(1,live.history.length),'Start training to see reward curves');
     controls();
-    window.renderFinanceBoards?.('multi',live.q,live.last,!running&&live.passes<budget,{currentReward:live.currentReward,date:live.last?.date});
+    window.renderFinanceBoards?.('multi',live.q,live.last,!running,{currentReward:live.currentReward,date:live.last?.date});
   }
   function metricsTable(results){
     return '<div class="ch-table-scroll"><table class="ch-table"><thead><tr><th>Strategy</th><th>Net return</th><th>Max drawdown</th><th>Annual volatility</th><th>Sharpe*</th><th>Trades</th></tr></thead><tbody>'+
@@ -1754,17 +1717,17 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
       controls();
     }catch(e){status('Final reveal failed: '+String(e.message||e));}
   }
-  for(const p of ['alpha','gamma','epsilon','budget'])$('ma-'+p).addEventListener('input',reset);
+  for(const p of ['alpha','gamma','epsilon'])$('ma-'+p).addEventListener('input',reset);
   $('ma-start').addEventListener('click',start);
   window.financeAdvance ??= {};
   window.financeGuidedSnapshot ??= {};
   window.financeGuidedSnapshot.multi = () => ({last:live?.last,alpha:cfg().alpha,gamma:cfg().gamma});
   window.financeAdvance.multi = weeks => {
-    if (!ready || running || live.passes >= cfg().budget) return;
-    step(Math.min(weeks,(cfg().budget-live.passes)*live.trainWeeks-live.position));
+    if (!ready || running) return;
+    step(weeks);
   };
   $('ma-step').addEventListener('click',()=>step(1));
-  $('ma-pause').addEventListener('click',()=>{stop();status('Training paused. Examine Q-values, then continue or reset.');render();});
+  $('ma-pause').addEventListener('click',()=>{stop();status('Training stopped. Inspect Q-values or evaluate the frozen policy.');render();});
   $('ma-reset').addEventListener('click',reset);
   $('ma-validate').addEventListener('click',validation);
   $('ma-final').addEventListener('click',final);
@@ -1838,7 +1801,6 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
   }
 })();
 </script>
-<script src="two-period.js?v=1"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   if (!window.katex) return;
