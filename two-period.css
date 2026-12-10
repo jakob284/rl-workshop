@@ -1,0 +1,37 @@
+/* Two-period extension: uses the existing workshop tokens and presentation shell. */
+.tp-table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:16px 0;table-layout:auto}
+.tp-table th,.tp-table td {text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tp-table thead th {font-size:.87em;color:var(--muted)}
+.tp-table .tp-best {background:#e8f4ec;color:var(--mint-dark);font-weight:750}
+.tp-timeline {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 20px}
+.tp-timeline>div {padding:14px;border:1px solid var(--line);background:var(--white)}
+.tp-timeline small,.tp-timeline b,.tp-timeline span {display:block}
+.tp-timeline small {color:var(--mint-dark);font-weight:750}
+.tp-timeline b {margin:8px 0;font-size:1.16em}
+.tp-timeline span {color:var(--muted);font-size:.87em}
+.tp-slide .dk-math {font-size:23px;overflow-wrap:anywhere}
+.tp-slide .tp-table,.tp-slide .tp-timeline {font-size:18px}
+.tp-slide .tp-table th,.tp-slide .tp-table td {padding:10px 8px}
+.tp-backward {display:grid;gap:12px}
+.tp-backward>div {border:1px solid var(--line);padding:14px 18px;font-size:18px;background:var(--white)}
+.tp-backward .dk-formula {margin-top:8px}
+.finance-engine-strip[hidden] {display:none!important}
+.tp-choice-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:14px 0}
+.tp-select {display:block;font-weight:650;margin-bottom:12px}
+.tp-select select {display:block;width:100%;margin-top:6px;padding:10px;background:var(--white);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit}
+.tp-result:not(:empty) {margin-top:20px;padding:18px;background:var(--paper);border:1px solid var(--line)}
+#tp-last-feedback:not(:empty),#tp-initial-feedback:not(:empty) {margin:12px 0;color:var(--mint-dark);font-weight:650}
+@media(max-width:640px){.finance-intro-layout .tp-timeline{grid-template-columns:1fr}.finance-intro-layout .tp-table th,.finance-intro-layout .tp-table td{padding:7px 4px;font-size:12px;overflow-wrap:anywhere}}
+
+/* Match the theory deck's KaTeX treatment and keep the worked example readable. */
+.tp-slide .dk-list.dk-tight li {font-size:21px;line-height:1.35;margin-bottom:12px}
+.tp-slide .dk-formula {margin-top:12px}
+.tp-slide .dk-math {font-size:21px;line-height:1.35}
+.tp-slide .dk-ex .dk-math {font-size:20px}
+.tp-slide .dk-note {line-height:1.4}
+.tp-slide .tp-backward {gap:10px}
+.tp-slide .tp-backward>div {padding:12px 14px}
+.tp-slide .tp-backward .dk-formula {margin-top:6px}
+#finance-two-period .tp-equation {overflow-x:auto;max-width:100%;white-space:normal}
+#finance-two-period .tp-equation .katex-display {margin:.45em 0}
+#finance-two-period .katex {font-size:1.04em}
