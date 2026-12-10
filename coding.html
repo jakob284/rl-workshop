@@ -170,31 +170,29 @@ action, _ = model.predict(obs, deterministic=True)</code></pre></div>
       <header class="theory-header">
         <p class="eyebrow">TUM · RL Workshop · Coding</p>
         <h1>Build the agent behind the finance examples</h1>
-        <p>Start with the guided notebook, then compare your solution with the completed version. Every notebook opens in Google Colab: no download, no installation.</p>
+        <p>The coding exercises are in development. A guided Apple notebook and a completed walkthrough show how the finance agent is built and evaluated.</p>
       </header>
       <div class="theory-section">
-        <div class="theory-section-title"><span>1</span><div><h2>Running a notebook in Colab</h2><p>Three steps, directly in the browser</p></div></div>
+        <div class="theory-section-title"><span>1</span><div><h2>How the exercise will work</h2><p>Work through the code, then compare the result</p></div></div>
         <div class="theory-grid three">
-          <article class="theory-card"><span class="symbol">1</span><h3>Open</h3><p>Click <strong>Open in Colab</strong> and sign in with a Google account. Each participant gets a private copy; the original never changes.</p></article>
-          <article class="theory-card"><span class="symbol">2</span><h3>Set up</h3><p>Run the first code cell. It loads the agent code and data. Colab warns that the notebook was not written by Google; this is standard for notebooks from GitHub. Click <strong>Run anyway</strong>.</p></article>
-          <article class="theory-card"><span class="symbol">3</span><h3>Code and save</h3><p>Write and run your code cell by cell. To keep your work, use <strong>File → Save a copy in Drive</strong>; an unsaved copy is lost when the session ends.</p></article>
+          <article class="theory-card"><span class="symbol">1</span><h3>Prepare</h3><p>Load the historical observations and define states, actions, and rewards.</p></article>
+          <article class="theory-card"><span class="symbol">2</span><h3>Implement</h3><p>Complete the Q-learning update and train on the earlier period.</p></article>
+          <article class="theory-card"><span class="symbol">3</span><h3>Evaluate</h3><p>Freeze the learned policy and compare it with simple alternatives on later data.</p></article>
         </div>
-        <div class="theory-note"><strong>No installation.</strong> Python, NumPy, pandas, Matplotlib and PyTorch are preinstalled in Colab. To work locally instead, download a notebook together with <code>asset_agent.py</code> and the CSV files below.</div>
+        <div class="theory-note">The example datasets are available below. Participant access to the notebooks will be arranged separately.</div>
       </div>
       <div class="theory-section">
         <div class="theory-section-title"><span>2</span><div><h2>Apple exercise</h2><p>One example, two notebooks</p></div></div>
         <div class="theory-grid two">
-          <article class="theory-card nb-card"><p class="formula-label">Start here</p><h3>Guided Apple exercise</h3><p>Load the supplied data, fill in the training and evaluation steps, and inspect the learned action values. Prompts mark each “your code goes here” cell.</p><div class="nb-actions"><a class="button primary" href="https://colab.research.google.com/github/jakob284/rl-workshop/blob/main/notebooks/Guided_Apple_QLearning.ipynb" target="_blank" rel="noopener">Open in Colab</a><a class="button secondary" href="notebooks/Guided_Apple_QLearning.ipynb" download>Download</a></div></article>
-          <article class="theory-card nb-card"><p class="formula-label">Check your work</p><h3>Completed Apple notebook</h3><p>Run the reference walkthrough with the same engine used on the finance page. Compare the Q-values, benchmark outcomes, and caveats.</p><div class="nb-actions"><a class="button primary" href="https://colab.research.google.com/github/jakob284/rl-workshop/blob/main/notebooks/Dynamic_Allocation_Using_Shared_Python_Agent.ipynb" target="_blank" rel="noopener">Open in Colab</a><a class="button secondary" href="notebooks/Dynamic_Allocation_Using_Shared_Python_Agent.ipynb" download>Download</a></div></article>
+          <article class="theory-card nb-card"><p class="formula-label">Start here</p><h3>Guided Apple exercise</h3><p>Load the supplied data, fill in the training and evaluation steps, and inspect the learned action values. Prompts mark each “your code goes here” cell.</p><div class="nb-actions"><a class="nb-link" href="data/historical_normalized_weekly_stocks_2018_2019.csv" download>Apple example data (CSV)</a></div></article>
+          <article class="theory-card nb-card"><p class="formula-label">Check your work</p><h3>Completed Apple notebook</h3><p>Run the reference walkthrough with the same engine used on the finance page. Compare the Q-values, benchmark outcomes, and caveats.</p></article>
         </div>
       </div>
       <div class="theory-section">
-        <div class="theory-section-title"><span>3</span><div><h2>Further examples and data</h2><p>Reproduce and extend</p></div></div>
+        <div class="theory-section-title"><span>3</span><div><h2>Further examples</h2><p>Extend the same questions</p></div></div>
         <div class="theory-grid two">
-          <article class="theory-card nb-card"><h3>Microsoft experiment</h3><p>Longer history for training, validation, and an illustrative final check.</p><div class="nb-actions"><a class="button primary" href="https://colab.research.google.com/github/jakob284/rl-workshop/blob/main/notebooks/Microsoft_Open_Experiment_Lab.ipynb" target="_blank" rel="noopener">Open in Colab</a><a class="button secondary" href="notebooks/Microsoft_Open_Experiment_Lab.ipynb" download>Download</a><a class="nb-link" href="data/msft_weekly_2013_2024.csv" download>CSV</a></div></article>
-          <article class="theory-card nb-card"><h3>Multi-asset extension</h3><p>SPY/TLT/cash example. Price observations are not verified dividend-adjusted returns.</p><div class="nb-actions"><a class="button primary" href="https://colab.research.google.com/github/jakob284/rl-workshop/blob/main/notebooks/SPY_TLT_Multi_Asset_QLearning.ipynb" target="_blank" rel="noopener">Open in Colab</a><a class="button secondary" href="notebooks/SPY_TLT_Multi_Asset_QLearning.ipynb" download>Download</a><a class="nb-link" href="data/etf_weekly_SPY_TLT_2016_2024.csv" download>CSV</a></div></article>
-          <article class="theory-card nb-card"><h3>Shared Python engine</h3><p>The agent classes, rewards, and evaluation routines used by the finance page and all notebooks.</p><div class="nb-actions"><a class="nb-link" href="asset_agent.py" download>Download asset_agent.py</a></div></article>
-          <article class="theory-card nb-card"><h3>Apple data</h3><p>Normalized weekly stock prices, 2018–2019. The Apple exercise uses the AAPL column.</p><div class="nb-actions"><a class="nb-link" href="data/historical_normalized_weekly_stocks_2018_2019.csv" download>Download CSV</a></div></article>
+          <article class="theory-card nb-card"><h3>Microsoft experiment</h3><p>Longer history for training, validation, and an illustrative final check.</p><div class="nb-actions"><a class="nb-link" href="data/msft_weekly_2013_2024.csv" download>Microsoft example data (CSV)</a></div></article>
+          <article class="theory-card nb-card"><h3>Multi-asset extension</h3><p>SPY/TLT/cash example. Price observations are not verified dividend-adjusted returns.</p><div class="nb-actions"><a class="nb-link" href="data/etf_weekly_SPY_TLT_2016_2024.csv" download>SPY/TLT example data (CSV)</a></div></article>
         </div>
         <div class="theory-note caution"><strong>Interpretation.</strong> Historical results are educational comparisons, not validated trading performance.</div>
       </div>
@@ -207,7 +205,7 @@ action, _ = model.predict(obs, deterministic=True)</code></pre></div>
     </div>
   </main>
 
-  <footer><strong>Reinforcement Learning Workshop</strong><span><a href="index.html">Basics</a> · <a href="finance.html">Applied to finance</a> · Finance case study and learning engine by Kai · Site integration by Jakob's workshop team</span></footer>
+  <footer><strong>Reinforcement Learning Workshop</strong><span><a href="index.html">Basics</a> · <a href="finance.html">Applied to finance</a> · Contributors: Jakob, Kai, Stefano</span></footer>
   <script src="coding.js"></script>
 </body>
 </html>
