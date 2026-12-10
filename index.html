@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="styles.css?v=20261209k">
   <link rel="stylesheet" href="deck.css?v=20261209k">
   <link rel="stylesheet" href="two-period.css?v=3">
+  <link rel="stylesheet" href="site-shell.css?v=1">
 </head>
 
 <body>
@@ -24,6 +25,13 @@
       <a href="coding.html">Coding</a>
     </nav>
   </header>
+  <aside class="site-sidebar" aria-label="Workshop sections">
+    <div class="site-sidebar-title">RL Workshop</div>
+    <a class="site-side-link" href="index.html#slides" data-site-link="slides">Slides</a>
+    <a class="site-side-link" href="index.html#control-room" data-site-link="grid">Grid world</a>
+    <a class="site-side-link" href="finance.html#apple-2" data-site-link="finance">Finance</a>
+    <a class="site-side-link" href="coding.html" data-site-link="coding">Coding</a>
+  </aside>
 
   <nav class="basics-nav" aria-label="Basics pages">
     <button class="active" data-view="0">Introduction</button>
@@ -67,9 +75,7 @@
     <h4>View</h4><div class="dk-switch"><button type="button" data-view-mode="present">Slides</button><button type="button" data-view-mode="web">Website</button></div>
     <button type="button" class="dk-link" data-fullscreen>Full screen (F)</button>
     <h4>Interactive training environment</h4>
-    <button type="button" class="dk-link" data-go="1">Grid world · Environment</button>
-    <button type="button" class="dk-link" data-go="2">Grid world · Q-learning</button>
-    <button type="button" class="dk-link" data-go="3">Grid world · Evaluation</button>
+    <button type="button" class="dk-link" data-go="2">Grid world · Control room</button>
     <a class="dk-link" href="finance.html">Applied to finance</a>
     <a class="dk-link" href="coding.html">Coding</a>
     <h4>Slides</h4><ol class="dk-toc" start="0"></ol>
@@ -389,8 +395,9 @@
   <footer><strong>Reinforcement Learning Workshop</strong><span>Interactive teaching environment</span></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script src="deck.js?v=20261209k"></script>
-  <script src="app.js?v=20261209k"></script>
+  <script src="site-shell.js?v=1"></script>
+  <script src="deck.js?v=20261210a"></script>
+  <script src="app.js?v=20261210a"></script>
 </body>
 
 </html>

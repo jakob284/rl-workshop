@@ -681,12 +681,12 @@ function resetLearning() {
 
 let activeView = 0;
 function setView(index) {
-  activeView = Math.max(0, Math.min(3, Number(index)));
+  activeView = Number(index) === 0 ? 0 : 2;
   document.querySelectorAll("[data-view-panel]").forEach(panel => panel.classList.toggle("active", Number(panel.dataset.viewPanel) === activeView));
   document.querySelectorAll(".basics-nav [data-view]").forEach(button => button.classList.toggle("active", Number(button.dataset.view) === activeView));
-  document.getElementById("view-position").textContent = `${activeView + 1} / 4`;
+  document.getElementById("view-position").textContent = activeView === 0 ? "Slides" : "Control room";
   document.getElementById("previous-view").disabled = activeView === 0 && dkIndex === 0;
-  document.getElementById("next-view").disabled = activeView === 3;
+  document.getElementById("next-view").disabled = activeView === 2;
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
@@ -738,3 +738,8 @@ document.getElementById("defaults").addEventListener("click", () => {
 });
 
 initializeQLearned(); evaluateRandomPolicy(); computeExactQ(); renderAll(); updateReadout(START, 0, { reward: 0, next: START }); setView(0);
+if (location.hash === "#control-room") { dkPresent(false); setView(2); }
+addEventListener("hashchange", () => {
+  if (location.hash === "#control-room") { dkPresent(false); setView(2); }
+  if (location.hash === "#slides") { dkPresent(true); setView(0); }
+});

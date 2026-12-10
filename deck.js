@@ -68,7 +68,7 @@ function dkFit() {
   stage.style.transform = `translateX(${(w - 1600 * q) / 2}px) scale(${q})`;
 }
 function dkPresent(on) {
-  if (on) setView(0);
+  setView(on ? 0 : 2);
   document.body.classList.toggle("present", on);
   document.querySelectorAll("[data-view-mode]").forEach(b => b.classList.toggle("active", (b.dataset.viewMode === "present") === on));
   dkMenu(false);
@@ -692,4 +692,4 @@ function dkRenderMath() {
 }
 
 // After app.js has loaded (setView): render math, then open in slide view on the welcome slide.
-addEventListener("DOMContentLoaded", () => { dkRenderMath(); dkShow(0); dkPresent(true); });
+addEventListener("DOMContentLoaded", () => { dkRenderMath(); dkShow(0); dkPresent(location.hash !== "#control-room"); });

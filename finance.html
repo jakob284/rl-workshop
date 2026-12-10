@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="finance.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <link rel="stylesheet" href="two-period.css?v=3">
+  <link rel="stylesheet" href="site-shell.css?v=1">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -23,6 +24,13 @@
       <a href="coding.html">Coding</a>
     </nav>
   </header>
+  <aside class="site-sidebar" aria-label="Workshop sections">
+    <div class="site-sidebar-title">RL Workshop</div>
+    <a class="site-side-link" href="index.html#slides" data-site-link="slides">Slides</a>
+    <a class="site-side-link" href="index.html#control-room" data-site-link="grid">Grid world</a>
+    <a class="site-side-link" href="finance.html#apple-2" data-site-link="finance">Finance</a>
+    <a class="site-side-link" href="coding.html" data-site-link="coding">Coding</a>
+  </aside>
   <nav class="finance-scenario-switch" aria-label="Finance scenarios">
     <button type="button" class="active" data-scenario="two-period">Two-period portfolio</button>
     <button type="button" data-scenario="apple">Apple</button>
@@ -1039,6 +1047,7 @@ def multi_command(command_json):
     raise ValueError('Unknown multi-asset command')
 </script>
   <script src="finance-boards.js"></script>
+<script src="site-shell.js?v=1"></script>
 <script>// Source: Plotly bundled weekly normalized stock data (2018–2019), AAPL column.
 // Price levels are illustrative; dividend/total-return adjustment is not verified.
 const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-08","aapl":1.01194283},{"date":"2018-01-15","aapl":1.01977147},{"date":"2018-01-22","aapl":0.98005711},{"date":"2018-01-29","aapl":0.91714286},{"date":"2018-02-05","aapl":0.89377145},{"date":"2018-02-12","aapl":0.98531425},{"date":"2018-02-19","aapl":1.00285714},{"date":"2018-02-26","aapl":1.00691433},{"date":"2018-03-05","aapl":1.02845712},{"date":"2018-03-12","aapl":1.01725717},{"date":"2018-03-19","aapl":0.9425143},{"date":"2018-03-26","aapl":0.95874285},{"date":"2018-04-02","aapl":0.96217146},{"date":"2018-04-09","aapl":0.99845712},{"date":"2018-04-16","aapl":0.94697143},{"date":"2018-04-23","aapl":0.9275429},{"date":"2018-04-30","aapl":1.05045715},{"date":"2018-05-07","aapl":1.07765712},{"date":"2018-05-14","aapl":1.06462856},{"date":"2018-05-21","aapl":1.07760001},{"date":"2018-05-28","aapl":1.08708574},{"date":"2018-06-04","aapl":1.09542855},{"date":"2018-06-11","aapl":1.07908569},{"date":"2018-06-18","aapl":1.0566857},{"date":"2018-06-25","aapl":1.05777143},{"date":"2018-07-02","aapl":1.07411429},{"date":"2018-07-09","aapl":1.0933143},{"date":"2018-07-16","aapl":1.09394287},{"date":"2018-07-23","aapl":1.09131426},{"date":"2018-07-30","aapl":1.18851431},{"date":"2018-08-06","aapl":1.18588571},{"date":"2018-08-13","aapl":1.2433143},{"date":"2018-08-20","aapl":1.23520002},{"date":"2018-08-27","aapl":1.30074289},{"date":"2018-09-03","aapl":1.26457145},{"date":"2018-09-10","aapl":1.27908569},{"date":"2018-09-17","aapl":1.24377145},{"date":"2018-09-24","aapl":1.28994289},{"date":"2018-10-01","aapl":1.2816571},{"date":"2018-10-08","aapl":1.26920001},{"date":"2018-10-15","aapl":1.25319999},{"date":"2018-10-22","aapl":1.23600002},{"date":"2018-10-29","aapl":1.18559998},{"date":"2018-11-05","aapl":1.16840001},{"date":"2018-11-12","aapl":1.10588571},{"date":"2018-11-19","aapl":0.98451425},{"date":"2018-11-26","aapl":1.02045715},{"date":"2018-12-03","aapl":0.96280003},{"date":"2018-12-10","aapl":0.94559998},{"date":"2018-12-17","aapl":0.86131426},{"date":"2018-12-24","aapl":0.89274283},{"date":"2018-12-31","aapl":0.84719997},{"date":"2019-01-07","aapl":0.87022853},{"date":"2019-01-14","aapl":0.89611433},{"date":"2019-01-21","aapl":0.90148569},{"date":"2019-01-28","aapl":0.95154288},{"date":"2019-02-04","aapl":0.97377145},{"date":"2019-02-11","aapl":0.97382856},{"date":"2019-02-18","aapl":0.98840001},{"date":"2019-02-25","aapl":0.99982858},{"date":"2019-03-04","aapl":0.98805717},{"date":"2019-03-11","aapl":1.06354283},{"date":"2019-03-18","aapl":1.0917143},{"date":"2019-03-25","aapl":1.08542855},{"date":"2019-04-01","aapl":1.12571429},{"date":"2019-04-08","aapl":1.13639997},{"date":"2019-04-15","aapl":1.16491429},{"date":"2019-04-22","aapl":1.16742859},{"date":"2019-04-29","aapl":1.21},{"date":"2019-05-06","aapl":1.12674282},{"date":"2019-05-13","aapl":1.08},{"date":"2019-05-20","aapl":1.02268572},{"date":"2019-05-27","aapl":1.00040004},{"date":"2019-06-03","aapl":1.08657139},{"date":"2019-06-10","aapl":1.10137146},{"date":"2019-06-17","aapl":1.13588571},{"date":"2019-06-24","aapl":1.13097142},{"date":"2019-07-01","aapl":1.16702855},{"date":"2019-07-08","aapl":1.1617143},{"date":"2019-07-15","aapl":1.15765712},{"date":"2019-07-22","aapl":1.18708574},{"date":"2019-07-29","aapl":1.16582859},{"date":"2019-08-05","aapl":1.14851431},{"date":"2019-08-12","aapl":1.18},{"date":"2019-08-19","aapl":1.15794285},{"date":"2019-08-26","aapl":1.19280003},{"date":"2019-09-02","aapl":1.21862854},{"date":"2019-09-09","aapl":1.25},{"date":"2019-09-16","aapl":1.24417141},{"date":"2019-09-23","aapl":1.25040004},{"date":"2019-09-30","aapl":1.29719997},{"date":"2019-10-07","aapl":1.34977147},{"date":"2019-10-14","aapl":1.35091431},{"date":"2019-10-21","aapl":1.40902858},{"date":"2019-10-28","aapl":1.46182861},{"date":"2019-11-04","aapl":1.48651437},{"date":"2019-11-11","aapl":1.51862863},{"date":"2019-11-18","aapl":1.49588571},{"date":"2019-11-25","aapl":1.52714286},{"date":"2019-12-02","aapl":1.54691423},{"date":"2019-12-09","aapl":1.57228568},{"date":"2019-12-16","aapl":1.59680001},{"date":"2019-12-23","aapl":1.65599993},{"date":"2019-12-30","aapl":1.67799997}];
@@ -1332,7 +1341,7 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
 })();
 
 "use strict";
-/* One scenario selector and the same four stages for every scenario. */
+/* Switch between four control rooms; earlier stage hashes resolve here. */
 (() => {
   const scenarios = {"two-period": 7, apple: 0, microsoft: 5, multi: 6};
   const stages = ["Introduction", "Environment", "Q-learning", "Evaluation"];
@@ -1343,7 +1352,7 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
   let scenario = "two-period", stage = 0;
   function show(nextScenario, nextStage, history = true) {
     if (!(nextScenario in scenarios) || !Number.isInteger(nextStage) || nextStage < 0 || nextStage > 3) return;
-    scenario = nextScenario; stage = nextStage;
+    scenario = nextScenario; stage = 2;
     stages[2] = scenario === "two-period" ? "Bellman optimization" : "Q-learning";
     tabs.find(b => b.dataset.financeView === "2").textContent = stages[2];
     document.querySelector(".finance-engine-strip").hidden = scenario === "two-period";
@@ -1374,9 +1383,9 @@ const FINANCE_MARKET_DATA = [{"date":"2018-01-01","aapl":1.0},{"date":"2018-01-0
   }
   function fromHash() {
     const match = /^#(two-period|apple|microsoft|multi)-([0-3])$/.exec(location.hash);
-    show(match?.[1] || "two-period", Number(match?.[2] || 0), false);
+    show(match?.[1] || "apple", 2, false);
   }
-  selectors.forEach(button => button.addEventListener("click", () => show(button.dataset.scenario, 0)));
+  selectors.forEach(button => button.addEventListener("click", () => show(button.dataset.scenario, 2)));
   tabs.forEach(button => button.addEventListener("click", () => show(scenario, Number(button.dataset.financeView))));
   $("finance-prev").addEventListener("click", () => show(scenario, stage - 1));
   $("finance-next").addEventListener("click", () => show(scenario, stage + 1));

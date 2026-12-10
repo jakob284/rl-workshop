@@ -1,4 +1,8 @@
 /* Coding page: built on the theory-* components from styles.css. */
+.setup-command { padding: 18px 22px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--ink); color: var(--white); line-height: 1.65; }
+.theory-view .setup-command code { color: var(--white); font: 14px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+#coding-setup .theory-section { max-width: 1000px; margin-inline: auto; }
+#coding-setup .theory-section p { max-width: 78ch; }
 .theory-view code { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--mint-dark); overflow-wrap: anywhere; }
 .theory-view main, #libraries, #notebooks { padding-bottom: 110px; }
 

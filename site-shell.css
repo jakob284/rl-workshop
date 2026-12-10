@@ -1,0 +1,40 @@
+/* Persistent workshop navigation; slide mode retains the M menu instead. */
+.site-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 45;
+  width: 218px;
+  padding: 28px 16px;
+  border-right: 1px solid var(--line);
+  background: var(--white);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.site-sidebar-title { margin: 0 10px 24px; font-size: 15px; font-weight: 850; }
+.site-side-link {
+  display: block;
+  padding: 11px 12px;
+  border-left: 3px solid transparent;
+  color: var(--muted);
+  font-weight: 700;
+  text-decoration: none;
+}
+.site-side-link:hover, .site-side-link.active { border-left-color: var(--mint-dark); color: var(--ink); background: #e8f4ee; }
+.site-side-link:focus-visible { outline: 2px solid var(--mint-dark); outline-offset: 2px; }
+body:not(.present) > main, body:not(.present) > footer,
+body:not(.present) > .finance-scenario-switch, body:not(.present) > .finance-engine-strip { margin-left: 218px; }
+body:not(.present) > .topbar, body:not(.present) > .basics-nav,
+body:not(.present) > .finance-step-nav, body:not(.present) .finance-pager,
+body:not(.present) > main > .view-controls { display: none; }
+body.present > .site-sidebar { display: none; }
+.evaluation-disclosure { margin-top: 16px; }
+#control-room > .evaluation-disclosure { margin-top: 18px; }
+@media (max-width: 760px) {
+  .site-sidebar { position: sticky; inset: 0; width: 100%; height: auto; padding: 6px 12px; flex-direction: row; align-items: center; gap: 3px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .site-sidebar-title { margin: 0 10px 0 0; white-space: nowrap; font-size: 12px; }
+  .site-side-link { flex: 0 0 auto; padding: 9px 7px; border-left: 0; border-bottom: 2px solid transparent; font-size: 12px; }
+  .site-side-link:hover, .site-side-link.active { border-left: 0; border-bottom-color: var(--mint-dark); }
+  body:not(.present) > main, body:not(.present) > footer,
+  body:not(.present) > .finance-scenario-switch, body:not(.present) > .finance-engine-strip { margin-left: 0; }
+}
