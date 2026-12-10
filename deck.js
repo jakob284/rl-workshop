@@ -4,8 +4,6 @@ const DK = document.querySelector(".dk");
 const DK_SLIDES = [...document.querySelectorAll(".dk-slide")];  // [0] is the welcome slide
 const DK_LAST = DK_SLIDES.length - 1;
 let dkIndex = 0, dkStep = 0;
-let dkPreviousTheory = 1;
-const dkPortfolioStart = DK_SLIDES.findIndex(s => s.hasAttribute("data-two-period-slide"));
 const dkSteps = i => DK_SLIDES[i].querySelectorAll(".dk-ex > .dk-st").length || 1;
 
 // step < 0 opens the slide on its last step (used when moving backwards).
@@ -14,10 +12,6 @@ function dkShow(i, step = 0) {
   dkStep = step < 0 ? dkSteps(dkIndex) - 1 : step;
   DK_SLIDES.forEach((s, j) => s.classList.toggle("on", j === dkIndex));
   const sl = DK_SLIDES[dkIndex];
-  const portfolio = sl.hasAttribute("data-two-period-slide");
-  if (!portfolio && dkIndex > 0 && dkIndex < dkPortfolioStart) dkPreviousTheory = dkIndex;
-  document.querySelectorAll("[data-two-period-jump]").forEach(b => { b.classList.toggle("active", portfolio); b.setAttribute("aria-pressed", String(portfolio)); });
-  document.querySelectorAll("[data-ex-btn]").forEach(b => { b.classList.toggle("active", !portfolio && b.dataset.exBtn === DK.dataset.ex); b.setAttribute("aria-pressed", String(!portfolio && b.dataset.exBtn === DK.dataset.ex)); });
   sl.querySelectorAll(".dk-st").forEach(e => e.classList.toggle("on", +e.dataset.s === dkStep));
   // Left track: show the panel holding this step; inside it, everything up to this step stays visible.
   sl.querySelectorAll(".dk-left [data-s]").forEach(e => e.classList.toggle("hid", +e.dataset.s > dkStep));
@@ -38,7 +32,7 @@ function dkShow(i, step = 0) {
       steps.filter(e => +e.dataset.s >= first && +e.dataset.s <= dkStep).forEach(e => {
         const item = document.createElement("div");
         item.className = +e.dataset.s === dkStep ? "dk-acc-i now" : "dk-acc-i";
-        e.querySelectorAll(`:scope > .${t} > :not(.dk-board):not(.dk-fboard):not(.dk-acc)`).forEach(d => item.appendChild(d.cloneNode(true)));
+        e.querySelectorAll(`:scope > .${t} > :not(.dk-board):not(.dk-fboard):not(.dk-spark):not(.dk-table):not(.dk-fmodel):not(.dk-acc)`).forEach(d => item.appendChild(d.cloneNode(true)));
         acc.appendChild(item);
       });
       box.appendChild(acc);
@@ -91,12 +85,6 @@ DK_SLIDES.forEach((s, i) => {
   document.querySelector(".dk-dots").insertAdjacentHTML("beforeend", `<button type="button" data-i="${i}" aria-label="${s.dataset.title}"></button>`);
 });
 document.querySelectorAll(".dk-dots button, .dk-toc button").forEach(b => b.addEventListener("click", () => { dkShow(+b.dataset.i); dkMenu(false); }));
-document.querySelectorAll("[data-ex-btn]").forEach(b => b.addEventListener("click", () => {
-  DK.dataset.ex = b.dataset.exBtn;
-  if (DK_SLIDES[dkIndex].hasAttribute("data-two-period-slide")) dkShow(dkPreviousTheory);
-  else document.querySelectorAll("[data-ex-btn]").forEach(x => { x.classList.toggle("active", x.dataset.exBtn === b.dataset.exBtn); x.setAttribute("aria-pressed", String(x.dataset.exBtn === b.dataset.exBtn)); });
-}));
-document.querySelectorAll("[data-two-period-jump]").forEach(b => b.addEventListener("click", () => { if (dkPortfolioStart >= 0) dkShow(dkPortfolioStart); dkMenu(false); }));
 document.querySelectorAll("[data-view-mode]").forEach(b => b.addEventListener("click", () => dkPresent(b.dataset.viewMode === "present")));
 document.querySelectorAll("[data-menu]").forEach(b => b.addEventListener("click", () => dkMenu(!dkMenuOpen())));
 document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => { dkPresent(false); setView(+b.dataset.go); }));
@@ -162,5 +150,546 @@ document.querySelectorAll("[data-fboard]").forEach(el => {
     }).join("")).join("");
 });
 }
-// After app.js has loaded (setView): open in slide view on the welcome slide.
-addEventListener("DOMContentLoaded", () => { dkShow(0); dkPresent(true); });
+// Render LaTeX formulas seamlessly via KaTeX (preserves HTML fallback if offline).
+function dkRenderMath() {
+  if (typeof window.katex === "undefined") return;
+  document.querySelectorAll("[data-tex]").forEach(el => {
+    window.katex.render(el.dataset.tex, el, {
+      displayMode: el.hasAttribute("data-tex-block"),
+      throwOnError: false
+    });
+  });
+}
+
+{ // Slide 10: Interactive side-by-side DP (Value Iteration) vs. RL (Q-learning) comparison
+  const dpGridEl = document.getElementById("cmp-dp-grid");
+  const rlGridEl = document.getElementById("cmp-rl-grid");
+  if (dpGridEl && rlGridEl) {
+    const ROWS = 5, COLS = 5, N = 25;
+    const START = 20, GOAL = 4, LOSS = 14;
+    const WALLS = new Set([7, 12, 17]);
+    const TERMINALS = new Set([GOAL, LOSS]);
+    const GAMMA = 0.92, LIVING = -0.04, ALPHA = 0.30, EPSILON = 0.20;
+    const ACTS = [
+      { a: 0, arrow: "↑", dr: -1, dc: 0 },
+      { a: 1, arrow: "→", dr: 0, dc: 1 },
+      { a: 2, arrow: "↓", dr: 1, dc: 0 },
+      { a: 3, arrow: "←", dr: 0, dc: -1 }
+    ];
+    const fmt = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2);
+    const fmt3 = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(3);
+    const stepDet = (s, act) => {
+      if (TERMINALS.has(s)) return { ns: s, r: 0 };
+      const r = Math.floor(s / COLS) + act.dr, c = (s % COLS) + act.dc;
+      if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return { ns: s, r: LIVING };
+      const ns = r * COLS + c;
+      if (WALLS.has(ns)) return { ns: s, r: LIVING };
+      return { ns, r: ns === GOAL ? 1 : ns === LOSS ? -1 : LIVING };
+    };
+
+    // Exact V* reference for Banach contraction error display
+    const V_OPT = Array(N).fill(0);
+    for (let it = 0; it < 40; it++) {
+      const next = V_OPT.slice();
+      for (let s = 0; s < N; s++) {
+        if (WALLS.has(s) || TERMINALS.has(s)) continue;
+        next[s] = Math.max(...ACTS.map(act => {
+          const { ns, r } = stepDet(s, act);
+          return r + GAMMA * (TERMINALS.has(ns) ? 0 : V_OPT[ns]);
+        }));
+      }
+      for (let s = 0; s < N; s++) V_OPT[s] = next[s];
+    }
+
+    // DP state
+    let dpV = Array(N).fill(0);
+    let dpPrevV = Array(N).fill(0);
+    let dpK = 0;
+    let dpSel = 2; // s2: shows -0.04 at sweep 1, then +0.88 at sweep 2!
+    let dpWave = new Set();
+    let dpDelta = 0;
+
+    // RL state
+    let rlQ = Array.from({ length: N }, () => [0, 0, 0, 0]);
+    let rlPos = START;
+    let rlSteps = 0;
+    let rlEpisodes = 0;
+    let rlEpSteps = 0;
+    let rlLast = null;
+
+    const dpMaxErr = () => {
+      let mx = 0;
+      for (let s = 0; s < N; s++) {
+        if (!WALLS.has(s) && !TERMINALS.has(s)) mx = Math.max(mx, Math.abs(dpV[s] - V_OPT[s]));
+      }
+      return mx;
+    };
+
+    const dpCandidates = (s, baseV) => ACTS.map(act => {
+      const { ns, r } = stepDet(s, act);
+      const nextV = TERMINALS.has(ns) ? 0 : baseV[ns];
+      return { ...act, ns, r, nextV, val: r + GAMMA * nextV };
+    });
+
+    function dpDoSweep() {
+      dpPrevV = dpV.slice();
+      const next = Array(N).fill(0);
+      const wave = new Set();
+      let maxDiff = 0;
+      for (let s = 0; s < N; s++) {
+        if (WALLS.has(s) || TERMINALS.has(s)) continue;
+        const best = Math.max(...dpCandidates(s, dpPrevV).map(x => x.val));
+        next[s] = best;
+        const diff = Math.abs(best - dpPrevV[s]);
+        if (diff > 1e-6) wave.add(s);
+        if (diff > maxDiff) maxDiff = diff;
+      }
+      dpV = next;
+      dpK += 1;
+      dpWave = wave;
+      dpDelta = maxDiff;
+    }
+
+    function dpRender() {
+      document.getElementById("cmp-dp-k").textContent = String(dpK);
+      document.getElementById("cmp-dp-err").textContent = dpMaxErr().toFixed(2);
+      dpGridEl.innerHTML = "";
+      for (let s = 0; s < N; s++) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "dk-cmp-cell";
+        if (WALLS.has(s)) {
+          b.classList.add("wall");
+          b.disabled = true;
+          b.setAttribute("aria-label", `Wall s${s}`);
+        } else if (s === GOAL) {
+          b.classList.add("goal");
+          b.disabled = true;
+          b.innerHTML = `<span class="dk-cmp-id">s${s}</span>+1`;
+        } else if (s === LOSS) {
+          b.classList.add("loss");
+          b.disabled = true;
+          b.innerHTML = `<span class="dk-cmp-id">s${s}</span>−1`;
+        } else {
+          if (dpWave.has(s)) b.classList.add("wave");
+          if (s === dpSel) b.classList.add("selected");
+          const cands = dpCandidates(s, dpK > 0 ? dpPrevV : dpV);
+          const mx = Math.max(...cands.map(c => c.val));
+          const bests = cands.filter(c => Math.abs(c.val - mx) < 1e-6);
+          const arr = dpK === 0 ? "·" : bests.length <= 2 ? bests.map(c => c.arrow).join("") : "·";
+          b.innerHTML = `<span class="dk-cmp-id">s${s}</span><span class="dk-cmp-val">${dpV[s].toFixed(2)}</span><span class="dk-cmp-arr">${arr}</span>`;
+          b.addEventListener("click", () => { dpSel = s; dpRender(); b.blur(); });
+        }
+        dpGridEl.appendChild(b);
+      }
+
+      const calc = document.getElementById("cmp-dp-calc");
+      if (dpK === 0) {
+        calc.innerHTML = `<div class="dk-cmp-empty"><b>V<sub>0</sub>(s) = 0.00</b> for all 20 non-terminal states.<br>Click <b>1 Sweep</b> to apply Bellman's optimality backup to <b>all states simultaneously</b> using the known model <i>p</i> = 1.</div>`;
+        return;
+      }
+      const cands = dpCandidates(dpSel, dpPrevV);
+      const bestVal = Math.max(...cands.map(c => c.val));
+      const converged = dpDelta < 1e-6;
+      const badge = converged
+        ? `<span class="dk-cmp-pill">Fixed point: V<sub>${dpK}</sub> = V*</span>`
+        : `<span class="dk-cmp-pill">${dpWave.size} states updated · Δ=${dpDelta.toFixed(2)}</span>`;
+      calc.innerHTML = `
+        <div class="dk-cmp-calc-title"><span>Sweep ${dpK} backup at <b>s${dpSel}</b> (all 4 actions, known model)</span>${badge}</div>
+        <div class="dk-cmp-cands">
+          ${cands.map(c => {
+            const isBest = Math.abs(c.val - bestVal) < 1e-6;
+            const termTxt = TERMINALS.has(c.ns) ? "0.00" : c.nextV.toFixed(2);
+            return `<div class="dk-cmp-cand${isBest ? " best" : ""}">${c.arrow} s${c.ns}: ${fmt(c.r)} + 0.92·${termTxt} = ${fmt(c.val)}</div>`;
+          }).join("")}
+        </div>
+        <div class="dk-cmp-res">V<sub>${dpK}</sub>(s${dpSel}) = max{ ${cands.map(c => c.val.toFixed(2)).join(", ")} } = ${bestVal.toFixed(2)} &nbsp;(was ${dpPrevV[dpSel].toFixed(2)})</div>
+      `;
+    }
+
+    function rlDoStep() {
+      if (TERMINALS.has(rlPos) || rlEpSteps >= 80) {
+        rlPos = START;
+        rlEpSteps = 0;
+      }
+      const s = rlPos;
+      const row = rlQ[s];
+      let actIdx, explored = false;
+      if (Math.random() < EPSILON) {
+        actIdx = Math.floor(Math.random() * 4);
+        explored = true;
+      } else {
+        const mx = Math.max(...row);
+        const ties = [0, 1, 2, 3].filter(i => Math.abs(row[i] - mx) < 1e-9);
+        actIdx = ties[Math.floor(Math.random() * ties.length)];
+      }
+      const act = ACTS[actIdx];
+      const { ns, r } = stepDet(s, act);
+      const oldQ = row[actIdx];
+      const nextMax = TERMINALS.has(ns) ? 0 : Math.max(...rlQ[ns]);
+      const target = r + GAMMA * nextMax;
+      const tdErr = target - oldQ;
+      const newQ = oldQ + ALPHA * tdErr;
+      row[actIdx] = newQ;
+
+      rlPos = ns;
+      rlSteps += 1;
+      rlEpSteps += 1;
+      if (TERMINALS.has(ns) || rlEpSteps >= 80) {
+        rlEpisodes += 1;
+      }
+      rlLast = { step: rlSteps, s, act, explored, ns, r, oldQ, nextMax, target, tdErr, newQ, term: TERMINALS.has(ns) };
+    }
+
+    function rlDoEpisodes(count) {
+      for (let i = 0; i < count; i++) {
+        if (TERMINALS.has(rlPos) || rlEpSteps >= 80) { rlPos = START; rlEpSteps = 0; }
+        let guard = 0;
+        while (guard < 80) {
+          rlDoStep();
+          guard++;
+          if (TERMINALS.has(rlPos)) break;
+        }
+      }
+    }
+
+    function rlRender() {
+      document.getElementById("cmp-rl-steps").textContent = String(rlSteps);
+      document.getElementById("cmp-rl-ep").textContent = String(rlEpisodes);
+      rlGridEl.innerHTML = "";
+      for (let s = 0; s < N; s++) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "dk-cmp-cell";
+        b.disabled = true;
+        if (WALLS.has(s)) {
+          b.classList.add("wall");
+          b.setAttribute("aria-label", `Wall s${s}`);
+        } else if (s === GOAL) {
+          b.classList.add("goal");
+          b.innerHTML = `<span class="dk-cmp-id">s${s}</span>+1${rlPos === s ? '<span class="dk-cmp-dot">A</span>' : ""}`;
+        } else if (s === LOSS) {
+          b.classList.add("loss");
+          b.innerHTML = `<span class="dk-cmp-id">s${s}</span>−1${rlPos === s ? '<span class="dk-cmp-dot">A</span>' : ""}`;
+        } else {
+          const row = rlQ[s];
+          const mx = Math.max(...row);
+          const mn = Math.min(...row);
+          const bests = [0, 1, 2, 3].filter(i => Math.abs(row[i] - mx) < 1e-6);
+          const arr = (mx - mn) < 1e-6 ? "·" : bests.length <= 2 ? bests.map(i => ACTS[i].arrow).join("") : "·";
+          if (rlLast && rlLast.s === s) b.classList.add("updated");
+          if (rlPos === s) b.classList.add("agent");
+          b.innerHTML = `<span class="dk-cmp-id">s${s}</span>${rlPos === s ? '<span class="dk-cmp-dot">A</span>' : ""}<span class="dk-cmp-val">${mx.toFixed(2)}</span><span class="dk-cmp-arr">${arr}</span>`;
+        }
+        rlGridEl.appendChild(b);
+      }
+
+      const calc = document.getElementById("cmp-rl-calc");
+      if (!rlLast) {
+        calc.innerHTML = `<div class="dk-cmp-empty"><b>Q(s, a) = 0.00</b> for all 80 state–action pairs. Agent starts at <b>s20</b>.<br>Click <b>1 Step</b> to execute one ε-greedy action and update <b>only that single pair</b>.</div>`;
+        return;
+      }
+      const L = rlLast;
+      const modePill = L.explored
+        ? `<span class="dk-cmp-pill warn">explore · 1 of 80 pairs</span>`
+        : `<span class="dk-cmp-pill">greedy · 1 of 80 pairs</span>`;
+      const nextPart = L.term ? `0.00 (terminal)` : `0.92·${L.nextMax.toFixed(2)}`;
+      calc.innerHTML = `
+        <div class="dk-cmp-calc-title"><span>Step #${L.step}: <b>s${L.s}</b> ${L.act.arrow} <b>s${L.ns}</b> (r = ${fmt(L.r)})</span>${modePill}</div>
+        <div class="dk-cmp-lines">
+          <div>TD target = ${fmt(L.r)} + ${nextPart} = <b>${fmt3(L.target)}</b></div>
+          <div>TD error δ = ${fmt3(L.target)} − (${fmt3(L.oldQ)}) = <b>${fmt3(L.tdErr)}</b></div>
+          <div class="hi">Q(s${L.s}, ${L.act.arrow}) ← ${fmt3(L.oldQ)} + 0.30·(${fmt3(L.tdErr)}) = ${fmt3(L.newQ)}</div>
+        </div>
+      `;
+    }
+
+    document.getElementById("cmp-dp-sweep").addEventListener("click", e => { dpDoSweep(); dpRender(); e.currentTarget.blur(); });
+    document.getElementById("cmp-dp-conv").addEventListener("click", e => {
+      for (let i = 0; i < 30; i++) { dpDoSweep(); if (dpDelta < 1e-6) break; }
+      dpRender(); e.currentTarget.blur();
+    });
+    document.getElementById("cmp-dp-reset").addEventListener("click", e => {
+      dpV = Array(N).fill(0); dpPrevV = Array(N).fill(0); dpK = 0; dpWave = new Set(); dpDelta = 0;
+      dpRender(); e.currentTarget.blur();
+    });
+
+    document.getElementById("cmp-rl-step").addEventListener("click", e => { rlDoStep(); rlRender(); e.currentTarget.blur(); });
+    document.getElementById("cmp-rl-ep-btn").addEventListener("click", e => { rlDoEpisodes(1); rlRender(); e.currentTarget.blur(); });
+    document.getElementById("cmp-rl-25").addEventListener("click", e => { rlDoEpisodes(25); rlRender(); e.currentTarget.blur(); });
+    document.getElementById("cmp-rl-reset").addEventListener("click", e => {
+      rlQ = Array.from({ length: N }, () => [0, 0, 0, 0]);
+      rlPos = START; rlSteps = 0; rlEpisodes = 0; rlEpSteps = 0; rlLast = null;
+      rlRender(); e.currentTarget.blur();
+    });
+
+    dpRender();
+    rlRender();
+  }
+}
+
+{ // Finance Slide 4: Interactive side-by-side DP vs. Q-learning on Apple (4×3)
+  const fDpEl = document.getElementById("cmp-fin-dp-grid");
+  const fRlEl = document.getElementById("cmp-fin-rl-grid");
+  if (fDpEl && fRlEl) {
+    const SIGS = ["4w ↓ · 12w ↓", "4w ↓ · 12w ↑", "4w ↑ · 12w ↓", "4w ↑ · 12w ↑"];
+    const WEIGHTS = [0.0, 0.5, 1.0];
+    const WLAB = ["0%", "50%", "100%"];
+    const GAMMA = 0.90, COST = 0.0010, LAMBDA = 0.5, ALPHA = 0.15;
+    const EPS_START = 0.25, EPS_END = 0.03, BUDGET = 500, SEED = 17;
+    const mulberry32 = seed => {
+      let a = seed >>> 0;
+      return () => {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = Math.imul(a ^ (a >>> 15), a | 1) >>> 0;
+        t = (t ^ ((t + Math.imul(t ^ (t >>> 7), t | 61)) >>> 0)) >>> 0;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    };
+    // Exact empirical model from the 64 Apple training weeks (2018-2019 CSV)
+    const ER = [-0.019473, 0.00754, 0.012993, 0.010152];
+    const EL = [0.031703, 0.014679, 0.002931, 0.007229];
+    const P = [
+      [0.857143, 0.0, 0.142857, 0.0],
+      [0.083333, 0.5, 0.0, 0.416667],
+      [0.0, 0.142857, 0.714286, 0.142857],
+      [0.0, 0.16129, 0.0, 0.83871]
+    ];
+    // Exact 64 historical Apple training weeks: [sig_t, sig_{t+1}, R_mkt]
+    const WEEKS = [
+      [0,0,0.003576151833],[0,0,0.037712259726],[0,2,-0.051565248991],[2,1,-0.020516490133],[1,3,0.132515973116],[3,3,0.025893459814],[3,3,-0.012089708088],[3,3,0.012184014676],
+      [3,3,0.008802644684],[3,3,0.007674472853],[3,3,-0.014919147397],[3,1,-0.020758305117],[1,1,0.001027486224],[1,1,0.015450275491],[1,3,0.017875202089],[3,3,0.000574921594],
+      [3,3,-0.002402876852],[3,3,0.089066965917],[3,3,-0.002211668785],[3,3,0.04842674932],[3,3,-0.00652633047],[3,3,0.053062555812],[3,3,-0.027808293459],[3,3,0.011477595829],
+      [3,3,-0.027608971218],[3,1,0.037122125612],[1,3,-0.006423377395],[3,1,-0.009719518583],[1,3,-0.012606381874],[3,1,-0.013724840518],[1,0,-0.040776730732],[0,0,-0.014507397343],
+      [0,0,-0.053504193311],[0,0,-0.109750455135],[0,0,0.036508257752],[0,0,-0.056501265144],[0,0,-0.01786461307],[0,0,-0.089134646555],[0,0,0.036489085877],[0,0,-0.051014534611],
+      [0,0,0.02718196508],[0,2,0.029745979484],[2,2,0.005994056584],[2,2,0.055527437158],[2,2,0.023360555228],[2,2,0.000058648259],[2,2,0.014963054688],[2,3,0.011562697172],
+      [3,3,-0.011773428201],[3,3,0.076398069152],[3,3,0.026488326756],[3,3,-0.005757687703],[3,3,0.037115054694],[3,3,0.009492355294],[3,3,0.025091799325],[3,3,0.002158356217],
+      [3,3,0.036465964912],[3,1,-0.068807586777],[1,1,-0.041484906023],[1,1,-0.053068777778],[1,1,-0.021791328034],[1,1,0.086136891798],[1,3,0.01362089057],[3,3,0.031337519859]
+    ];
+
+    const fmt4 = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(4);
+    const fmtPct = v => (v >= 0 ? "+" : "−") + (Math.abs(v) * 100).toFixed(2) + "%";
+    const expReward = (sig, prevIdx, actIdx) => {
+      const w = WEIGHTS[actIdx];
+      const dw = Math.abs(w - WEIGHTS[prevIdx]);
+      return w * (ER[sig] - LAMBDA * EL[sig]) - COST * dw;
+    };
+    const dpCands = (s, baseV) => {
+      const sig = Math.floor(s / 3), prevIdx = s % 3;
+      return [0, 1, 2].map(a => {
+        const rBar = expReward(sig, prevIdx, a);
+        let ev = 0;
+        for (let ns = 0; ns < 4; ns++) ev += P[sig][ns] * baseV[ns * 3 + a];
+        return { a, wLab: WLAB[a], rBar, ev, val: rBar + GAMMA * ev };
+      });
+    };
+
+    // Exact V* reference under estimated model
+    const V_OPT = Array(12).fill(0);
+    for (let it = 0; it < 200; it++) {
+      const nxt = V_OPT.slice();
+      for (let s = 0; s < 12; s++) nxt[s] = Math.max(...dpCands(s, V_OPT).map(x => x.val));
+      for (let s = 0; s < 12; s++) V_OPT[s] = nxt[s];
+    }
+
+    // DP state
+    let dpV = Array(12).fill(0), dpPrevV = Array(12).fill(0);
+    let dpK = 0, dpSel = 7, dpWave = new Set(), dpDelta = 0;
+
+    // RL state (exact Mulberry32 seed=17 + linear ε decay matching asset_agent.py)
+    let rlQ = Array.from({ length: 12 }, () => [0, 0, 0]);
+    let rlWeek = 0, rlPrev = 0, rlSteps = 0, rlPasses = 0, rlLast = null;
+    let rlRng = mulberry32(SEED);
+    const rlEps = () => {
+      const frac = Math.min(BUDGET - 1, rlPasses) / (BUDGET - 1);
+      return EPS_START + (EPS_END - EPS_START) * frac;
+    };
+
+    const dpMaxErr = () => Math.max(...dpV.map((v, s) => Math.abs(v - V_OPT[s])));
+
+    function dpDoSweep() {
+      dpPrevV = dpV.slice();
+      const nxt = Array(12).fill(0);
+      const wave = new Set();
+      let maxDiff = 0;
+      for (let s = 0; s < 12; s++) {
+        const best = Math.max(...dpCands(s, dpPrevV).map(x => x.val));
+        nxt[s] = best;
+        const diff = Math.abs(best - dpPrevV[s]);
+        if (diff > 1e-6) wave.add(s);
+        if (diff > maxDiff) maxDiff = diff;
+      }
+      dpV = nxt; dpK += 1; dpWave = wave; dpDelta = maxDiff;
+    }
+
+    function dpRender() {
+      document.getElementById("cmp-fin-dp-k").textContent = String(dpK);
+      document.getElementById("cmp-fin-dp-err").textContent = dpMaxErr().toFixed(4);
+      fDpEl.innerHTML = '<div class="dk-cmp-flab">signals \\ hold</div>' + WLAB.map(w => `<div class="dk-cmp-flab">${w}</div>`).join("");
+      for (let i = 0; i < 4; i++) {
+        const rlab = document.createElement("div");
+        rlab.className = "dk-cmp-flab row";
+        rlab.textContent = SIGS[i];
+        fDpEl.appendChild(rlab);
+        for (let j = 0; j < 3; j++) {
+          const s = i * 3 + j;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "dk-cmp-fcell";
+          if (dpWave.has(s)) b.classList.add("wave");
+          if (s === dpSel) b.classList.add("selected");
+          const cands = dpCands(s, dpK > 0 ? dpPrevV : dpV);
+          const mx = Math.max(...cands.map(c => c.val));
+          const best = cands.find(c => Math.abs(c.val - mx) < 1e-9);
+          const actTxt = dpK === 0 ? "·" : `→ ${best.wLab}`;
+          b.innerHTML = `<span class="dk-cmp-id">s${s}</span><span class="dk-cmp-fval">${dpV[s].toFixed(4)}</span><span class="dk-cmp-fact">${actTxt}</span>`;
+          b.addEventListener("click", () => { dpSel = s; dpRender(); b.blur(); });
+          fDpEl.appendChild(b);
+        }
+      }
+
+      const calc = document.getElementById("cmp-fin-dp-calc");
+      if (dpK === 0) {
+        calc.innerHTML = `<div class="dk-cmp-empty"><b>V<sub>0</sub>(s) = 0.0000</b> across all 12 Apple states.<br>Click <b>1 Sweep</b> to apply Bellman's optimality backup simultaneously to all 12 states using the estimated model <b>(p̂, r̄)</b>.</div>`;
+        return;
+      }
+      const cands = dpCands(dpSel, dpPrevV);
+      const bestVal = Math.max(...cands.map(c => c.val));
+      const converged = dpDelta < 5e-5;
+      const sigTxt = SIGS[Math.floor(dpSel / 3)], holdTxt = WLAB[dpSel % 3];
+      const badge = converged
+        ? `<span class="dk-cmp-pill">Converged: V<sub>${dpK}</sub> ≈ V*</span>`
+        : `<span class="dk-cmp-pill">12 states updated · Δ=${dpDelta.toFixed(4)}</span>`;
+      calc.innerHTML = `
+        <div class="dk-cmp-calc-title"><span>Sweep ${dpK} at <b>s${dpSel}</b> (${sigTxt}, ${holdTxt})</span>${badge}</div>
+        <div class="dk-cmp-cands fin3">
+          ${cands.map(c => {
+            const isBest = Math.abs(c.val - bestVal) < 1e-9;
+            return `<div class="dk-cmp-cand${isBest ? " best" : ""}">w=${c.wLab.padStart(4," ")}: r̄ ${fmt4(c.rBar)} + 0.90·${c.ev.toFixed(4)} = ${fmt4(c.val)}</div>`;
+          }).join("")}
+        </div>
+        <div class="dk-cmp-res">V<sub>${dpK}</sub>(s${dpSel}) = ${bestVal.toFixed(4)} &nbsp;(was ${dpPrevV[dpSel].toFixed(4)})</div>
+      `;
+    }
+
+    function rlDoStep() {
+      const [sig, nextSig, mktRet] = WEEKS[rlWeek];
+      const s = sig * 3 + rlPrev;
+      const row = rlQ[s];
+      let aIdx, explored = false;
+      if (rlRng() < rlEps()) {
+        aIdx = Math.floor(rlRng() * 3);
+        explored = true;
+      } else {
+        const mx = Math.max(...row);
+        const ties = [0, 1, 2].filter(k => Math.abs(row[k] - mx) < 1e-12);
+        aIdx = ties[Math.floor(rlRng() * ties.length)];
+      }
+      const w = WEIGHTS[aIdx];
+      const gross = w * mktRet;
+      const cost = COST * Math.abs(w - WEIGHTS[rlPrev]);
+      const pen = LAMBDA * Math.max(-gross, 0);
+      const r = gross - cost - pen;
+      const term = rlWeek === WEEKS.length - 1;
+      const ns = nextSig * 3 + aIdx;
+      const oldQ = row[aIdx];
+      const nextMax = term ? 0 : Math.max(...rlQ[ns]);
+      const target = r + GAMMA * nextMax;
+      const tdErr = target - oldQ;
+      const newQ = oldQ + ALPHA * tdErr;
+      row[aIdx] = newQ;
+
+      const weekNum = rlWeek + 1;
+      rlSteps += 1;
+      if (term) {
+        rlPasses += 1;
+        rlWeek = 0;
+        rlPrev = 0;
+      } else {
+        rlWeek += 1;
+        rlPrev = aIdx;
+      }
+      rlLast = { step: rlSteps, weekNum, s, aIdx, explored, ns, mktRet, r, oldQ, nextMax, target, tdErr, newQ, term };
+    }
+
+    function rlDoPasses(n) {
+      for (let p = 0; p < n; p++) {
+        const rem = WEEKS.length - rlWeek;
+        for (let k = 0; k < rem; k++) rlDoStep();
+      }
+    }
+
+    function rlRender() {
+      document.getElementById("cmp-fin-rl-steps").textContent = String(rlSteps);
+      document.getElementById("cmp-fin-rl-pass").textContent = String(rlPasses);
+      const curState = WEEKS[rlWeek][0] * 3 + rlPrev;
+      fRlEl.innerHTML = '<div class="dk-cmp-flab">signals \\ hold</div>' + WLAB.map(w => `<div class="dk-cmp-flab">${w}</div>`).join("");
+      for (let i = 0; i < 4; i++) {
+        const rlab = document.createElement("div");
+        rlab.className = "dk-cmp-flab row";
+        rlab.textContent = SIGS[i];
+        fRlEl.appendChild(rlab);
+        for (let j = 0; j < 3; j++) {
+          const s = i * 3 + j;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "dk-cmp-fcell";
+          b.disabled = true;
+          const row = rlQ[s];
+          const mx = Math.max(...row), mn = Math.min(...row);
+          const bestIdx = row.indexOf(mx);
+          const actTxt = (mx - mn) < 1e-9 ? "·" : `→ ${WLAB[bestIdx]}`;
+          if (rlLast && rlLast.s === s) b.classList.add("updated");
+          if (s === curState) b.classList.add("agent");
+          b.innerHTML = `<span class="dk-cmp-id">s${s}</span>${s === curState ? '<span class="dk-cmp-dot">A</span>' : ""}<span class="dk-cmp-fval">${mx.toFixed(4)}</span><span class="dk-cmp-fact">${actTxt}</span>`;
+          fRlEl.appendChild(b);
+        }
+      }
+
+      const calc = document.getElementById("cmp-fin-rl-calc");
+      if (!rlLast) {
+        calc.innerHTML = `<div class="dk-cmp-empty"><b>Q(s, w) = 0.0000</b> for all 36 state–action pairs. Pass starts at Week 1 in cash (<b>s0</b>).<br>Click <b>1 Week</b> to observe one real Apple week and update <b>only that single pair</b>.</div>`;
+        return;
+      }
+      const L = rlLast;
+      const modePill = L.explored
+        ? `<span class="dk-cmp-pill warn">explore · 1 of 36 pairs</span>`
+        : `<span class="dk-cmp-pill">greedy · 1 of 36 pairs</span>`;
+      const nextPart = L.term ? `0.0000 (end of pass)` : `0.90·${L.nextMax.toFixed(4)}`;
+      calc.innerHTML = `
+        <div class="dk-cmp-calc-title"><span>Wk ${L.weekNum}/64: <b>s${L.s}</b> → ${WLAB[L.aIdx]} → <b>s${L.ns}</b> (AAPL ${fmtPct(L.mktRet)})</span>${modePill}</div>
+        <div class="dk-cmp-lines">
+          <div>r = ${fmt4(L.r)} · TD target = ${fmt4(L.r)} + ${nextPart} = <b>${fmt4(L.target)}</b></div>
+          <div>TD error δ = ${fmt4(L.target)} − (${fmt4(L.oldQ)}) = <b>${fmt4(L.tdErr)}</b></div>
+          <div class="hi">Q(s${L.s}, ${WLAB[L.aIdx]}) ← ${fmt4(L.oldQ)} + 0.15·(${fmt4(L.tdErr)}) = ${fmt4(L.newQ)}</div>
+        </div>
+      `;
+    }
+
+    document.getElementById("cmp-fin-dp-sweep").addEventListener("click", e => { dpDoSweep(); dpRender(); e.currentTarget.blur(); });
+    document.getElementById("cmp-fin-dp-conv").addEventListener("click", e => {
+      for (let i = 0; i < 60; i++) { dpDoSweep(); if (dpDelta < 5e-5) break; }
+      dpRender(); e.currentTarget.blur();
+    });
+    document.getElementById("cmp-fin-dp-reset").addEventListener("click", e => {
+      dpV = Array(12).fill(0); dpPrevV = Array(12).fill(0); dpK = 0; dpWave = new Set(); dpDelta = 0;
+      dpRender(); e.currentTarget.blur();
+    });
+
+    document.getElementById("cmp-fin-rl-step").addEventListener("click", e => { rlDoStep(); rlRender(); e.currentTarget.blur(); });
+    document.getElementById("cmp-fin-rl-pass-btn").addEventListener("click", e => { rlDoPasses(1); rlRender(); e.currentTarget.blur(); });
+    document.getElementById("cmp-fin-rl-25").addEventListener("click", e => { rlDoPasses(25); rlRender(); e.currentTarget.blur(); });
+    document.getElementById("cmp-fin-rl-reset").addEventListener("click", e => {
+      rlQ = Array.from({ length: 12 }, () => [0, 0, 0]);
+      rlWeek = 0; rlPrev = 0; rlSteps = 0; rlPasses = 0; rlLast = null;
+      rlRng = mulberry32(SEED);
+      rlRender(); e.currentTarget.blur();
+    });
+
+    dpRender();
+    rlRender();
+  }
+}
+
+// After app.js has loaded (setView): render math, then open in slide view on the welcome slide.
+addEventListener("DOMContentLoaded", () => { dkRenderMath(); dkShow(0); dkPresent(true); });
