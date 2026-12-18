@@ -94,7 +94,7 @@
 }
 
 .dk-body {
-    margin-top: 26px;
+    margin-top: 14px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 680px;
     gap: 48px;
@@ -196,7 +196,7 @@
 }
 
 .dk-ex {
-    padding: 22px 26px;
+    padding: 16px 26px;
     border: 1px solid var(--line);
     background: #fbfaf6;
     overflow: hidden;
@@ -212,7 +212,7 @@
 }
 
 .dk-ex .dk-formula {
-    margin-top: 14px;
+    margin-top: 10px;
     padding: 4px 0 4px 18px;
 }
 
