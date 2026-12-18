@@ -93,6 +93,8 @@ DK_SLIDES.forEach((s, i) => {
 document.querySelectorAll(".dk-dots button, .dk-toc button").forEach(b => b.addEventListener("click", () => { dkShow(+b.dataset.i); dkMenu(false); }));
 document.querySelectorAll("[data-view-mode]").forEach(b => b.addEventListener("click", () => dkPresent(b.dataset.viewMode === "present")));
 document.querySelectorAll("[data-menu]").forEach(b => b.addEventListener("click", () => dkMenu(!dkMenuOpen())));
+// Switch between the two deck versions (index.html = A, index-b.html = B).
+document.querySelectorAll("[data-deck]").forEach(b => b.addEventListener("click", () => { if (!b.classList.contains("active")) location.href = b.dataset.deck + "#slides"; }));
 document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => { dkPresent(false); setView(+b.dataset.go); }));
 const dkFullscreen = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
 document.querySelector("[data-fullscreen]").addEventListener("click", dkFullscreen);
