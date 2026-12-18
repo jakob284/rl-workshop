@@ -55,7 +55,7 @@ function rng() {
 function initializeQLearned() {
   for (let s = 0; s < N; s++) {
     for (let a = 0; a < 4; a++) {
-      qLearned[s][a] = WALLS.has(s) || TERMINALS.has(s) ? 0 : (rng() - .5) * .02;
+      qLearned[s][a] = isAdmissible(s, a) ? (rng() - .5) * .02 : null;
     }
   }
 }
@@ -64,6 +64,30 @@ const rc = s => [Math.floor(s / SIZE), s % SIZE];
 const stateName = s => `s${s}`;
 const isBlocked = s => s < 0 || s >= N || WALLS.has(s);
 const rewardAt = s => s === GOAL ? 1 : s === LOSS ? -1 : -.04;
+
+function isAdmissible(s, actionIndex) {
+  if (WALLS.has(s) || TERMINALS.has(s)) return false;
+  const [r, c] = rc(s);
+  const a = ACTIONS[actionIndex];
+  const nr = r + a.dr, nc = c + a.dc;
+  if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) return false;
+  return !WALLS.has(nr * SIZE + nc);
+}
+
+function admissibleActions(s) {
+  return [0, 1, 2, 3].filter(a => isAdmissible(s, a));
+}
+
+function makeQTable(fill = 0) {
+  return Array.from({ length: N }, (_, s) => ACTIONS.map((_, a) => isAdmissible(s, a) ? fill : null));
+}
+
+function maxAdmissibleQ(qTable, s) {
+  const adm = admissibleActions(s);
+  return adm.length ? Math.max(...adm.map(a => qTable[s][a])) : 0;
+}
+
+const TOTAL_ADMISSIBLE_PAIRS = Array.from({ length: N }, (_, s) => admissibleActions(s).length).reduce((a, b) => a + b, 0);
 
 function move(s, actionIndex) {
   if (TERMINALS.has(s)) return s;
@@ -110,11 +134,12 @@ function evaluateRandomPolicy() {
     let delta = 0;
     for (let s = 0; s < N; s++) {
       if (WALLS.has(s) || TERMINALS.has(s)) continue;
+      const adm = admissibleActions(s);
       let value = 0;
-      for (let a = 0; a < 4; a++) {
+      for (const a of adm) {
         let av = 0;
         transitionDistribution(s, a).forEach(b => av += b.p * (b.reward + (TERMINALS.has(b.next) ? 0 : settings.gamma * v[b.next])));
-        value += .25 * av;
+        value += (1 / adm.length) * av;
       }
       nextV[s] = value;
       delta = Math.max(delta, Math.abs(nextV[s] - v[s]));
@@ -124,21 +149,21 @@ function evaluateRandomPolicy() {
   }
   valuesPolicy = v;
   qPolicy = Array.from({ length: N }, (_, s) => ACTIONS.map((_, a) => {
-    if (WALLS.has(s) || TERMINALS.has(s)) return 0;
+    if (!isAdmissible(s, a)) return null;
     return transitionDistribution(s, a).reduce((sum, b) => sum + b.p * (b.reward + (TERMINALS.has(b.next) ? 0 : settings.gamma * v[b.next])), 0);
   }));
 }
 
 function computeExactQ() {
-  let q = Array.from({ length: N }, () => Array(4).fill(0));
+  let q = makeQTable(0);
   for (let iter = 0; iter < 1500; iter++) {
     const nq = q.map(row => row.slice());
     let delta = 0;
     for (let s = 0; s < N; s++) {
       if (WALLS.has(s) || TERMINALS.has(s)) continue;
-      for (let a = 0; a < 4; a++) {
+      for (const a of admissibleActions(s)) {
         nq[s][a] = transitionDistribution(s, a).reduce((sum, b) => {
-          const continuation = TERMINALS.has(b.next) ? 0 : settings.gamma * Math.max(...q[b.next]);
+          const continuation = TERMINALS.has(b.next) ? 0 : settings.gamma * maxAdmissibleQ(q, b.next);
           return sum + b.p * (b.reward + continuation);
         }, 0);
         delta = Math.max(delta, Math.abs(nq[s][a] - q[s][a]));
@@ -155,7 +180,7 @@ const subDigits = n => String(n).replace(/\d/g, d => "₀₁₂₃₄₅₆₇�
 
 function bellmanBackup(q, s, a) {
   const branches = transitionDistribution(s, a).map(b => {
-    const cont = TERMINALS.has(b.next) ? 0 : Math.max(...q[b.next]);
+    const cont = TERMINALS.has(b.next) ? 0 : maxAdmissibleQ(q, b.next);
     return { ...b, cont, target: b.reward + settings.gamma * cont };
   });
   return { branches, value: branches.reduce((sum, b) => sum + b.p * b.target, 0) };
@@ -167,7 +192,7 @@ function bellmanSweep(q) {
   const wave = new Set();
   for (let s = 0; s < N; s++) {
     if (!isDecision(s)) continue;
-    for (let a = 0; a < 4; a++) {
+    for (const a of admissibleActions(s)) {
       next[s][a] = bellmanBackup(q, s, a).value;
       delta = Math.max(delta, Math.abs(next[s][a] - q[s][a]));
     }
@@ -191,19 +216,22 @@ function stopPlanTimer() {
 function resetPlanning() {
   stopPlanTimer();
   if (guided && guided.kind === "bellman") closeGuided();
-  qPlan = Array.from({ length: N }, () => Array(4).fill(0));
+  qPlan = makeQTable(0);
   planSweep = 0; planDeltas = []; planChanges = null; planWave = new Set();
 }
 
 function planState() { return isDecision(selectedState) ? selectedState : START; }
 
 function greedyActions(qRow) {
-  const max = Math.max(...qRow);
-  return qRow.map((v, i) => Math.abs(v - max) < 1e-10 ? i : -1).filter(i => i >= 0);
+  const adm = qRow.map((v, i) => v !== null ? i : -1).filter(i => i >= 0);
+  if (!adm.length) return [];
+  const max = Math.max(...adm.map(i => qRow[i]));
+  return adm.filter(i => Math.abs(qRow[i] - max) < 1e-10);
 }
 
 function chooseAction(s, forceRandom = false) {
-  if (forceRandom || rng() < settings.epsilon) return Math.floor(rng() * 4);
+  const adm = admissibleActions(s);
+  if (forceRandom || rng() < settings.epsilon) return adm[Math.floor(rng() * adm.length)];
   const best = greedyActions(qLearned[s]);
   return best[Math.floor(rng() * best.length)];
 }
@@ -211,7 +239,7 @@ function chooseAction(s, forceRandom = false) {
 function qUpdate(s, a, transition) {
   clearEvaluation();
   const old = qLearned[s][a];
-  const nextBest = TERMINALS.has(transition.next) ? 0 : Math.max(...qLearned[transition.next]);
+  const nextBest = TERMINALS.has(transition.next) ? 0 : maxAdmissibleQ(qLearned, transition.next);
   const target = transition.reward + settings.gamma * nextBest;
   const td = target - old;
   qLearned[s][a] += settings.alpha * td;
@@ -276,7 +304,8 @@ function evaluateGridPolicy(randomPolicy, episodes = 100) {
   for (let episode = 0; episode < episodes; episode++) {
     let state = START, episodeReturn = 0;
     for (let step = 0; step < 80 && !TERMINALS.has(state); step++) {
-      const action = randomPolicy ? Math.floor(rng() * ACTIONS.length) : greedyActions(qLearned[state])[0];
+      const adm = admissibleActions(state);
+      const action = randomPolicy ? adm[Math.floor(rng() * adm.length)] : greedyActions(qLearned[state])[0];
       const result = sampleTransition(state, action);
       episodeReturn += result.reward;
       state = result.next;
@@ -319,7 +348,8 @@ function renderEnvironment() {
 function currentQ() { return mode === "bellman" ? qPlan : qLearned; }
 
 function currentValues() {
-  return currentQ().map(row => Math.max(...row));
+  const qs = currentQ();
+  return qs.map((_, s) => isDecision(s) ? maxAdmissibleQ(qs, s) : 0);
 }
 
 function valueColor(v) {
@@ -343,15 +373,16 @@ function renderBoards() {
       const ties = greedyActions(qs[s]), best = ties[0];
       pc.innerHTML = `<span class="policy-arrow single">${ACTIONS[best].arrow}</span>`;
       if (mode === "bellman") {
-        // 3-4 equally good actions = no preference yet; 2 = a genuine tie, show both
-        if (ties.length > 2) pc.innerHTML = '<span class="policy-arrow single tie">·</span>';
+        // all admissible actions tied with no positive wave = no preference yet; 2 = a genuine tie, show both
+        if (ties.length === admissibleActions(s).length && (planSweep === 0 || vals[s] < 0)) pc.innerHTML = '<span class="policy-arrow single tie">·</span>';
+        else if (ties.length > 2) pc.innerHTML = '<span class="policy-arrow single tie">·</span>';
         else if (ties.length === 2) pc.innerHTML = `<span class="policy-arrow single pair">${ties.map(i => ACTIONS[i].arrow).join("")}</span>`;
         if (planWave.has(s)) pc.classList.add("wave");
       }
       vc.innerHTML = `<span class="value-number">${vals[s].toFixed(2)}</span>`;
       vc.style.background = valueColor(vals[s]);
       const qbest = greedyActions(qs[s]);
-      qc.innerHTML = ACTIONS.map((a,i) => `<span class="q-tri ${a.key} ${qbest.includes(i) ? "best" : ""}">${qs[s][i].toFixed(2)}</span>`).join("");
+      qc.innerHTML = ACTIONS.map((a,i) => qs[s][i] === null ? "" : `<span class="q-tri ${a.key} ${qbest.includes(i) ? "best" : ""}">${qs[s][i].toFixed(2)}</span>`).join("");
     } else if (TERMINALS.has(s)) {
       const label = s === GOAL ? "+1" : "−1";
       [pc,vc,qc].forEach(c => c.innerHTML = `<strong>${label}</strong>`);
@@ -387,14 +418,14 @@ function renderBranches(grid) {
     cell.insertAdjacentHTML("beforeend", `<span class="branch-p">p ${b.p.toFixed(2)}</span>`);
   });
   const fmt = r => (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(2);
-  document.getElementById("model-table").innerHTML = `<caption>Model for ${stateName(s)}: every action and its outcomes</caption>` +
-    ACTIONS.map((act, i) => `<tr${i === a ? ' class="focus"' : ""}><th>${act.arrow}</th><td>${transitionDistribution(s, i).map(b => `${stateName(b.next)} · p ${b.p.toFixed(2)} · r ${fmt(b.reward)}`).join("<br>")}</td></tr>`).join("");
+  document.getElementById("model-table").innerHTML = `<caption>Model for ${stateName(s)}: admissible actions C(${stateName(s)}) and their outcomes</caption>` +
+    admissibleActions(s).map(i => `<tr${i === a ? ' class="focus"' : ""}><th>${ACTIONS[i].arrow}</th><td>${transitionDistribution(s, i).map(b => `${stateName(b.next)} · p ${b.p.toFixed(2)} · r ${fmt(b.reward)}`).join("<br>")}</td></tr>`).join("");
 }
 
 function renderPlanning() {
   const last = planDeltas[planDeltas.length - 1];
   let error = 0;
-  for (let s = 0; s < N; s++) if (isDecision(s)) for (let a = 0; a < 4; a++) error = Math.max(error, Math.abs(qPlan[s][a] - qExact[s][a]));
+  for (let s = 0; s < N; s++) if (isDecision(s)) for (const a of admissibleActions(s)) error = Math.max(error, Math.abs(qPlan[s][a] - qExact[s][a]));
   document.getElementById("plan-sweep").textContent = planSweep;
   document.getElementById("plan-delta").textContent = planSweep ? (last < PLAN_TOL ? "< 10⁻⁶" : last.toFixed(4)) : "—";
   document.getElementById("plan-changes").textContent = planChanges === null ? "—" : planChanges;
@@ -456,7 +487,7 @@ function renderChart() {
 
 function rmse() {
   let sum = 0, count = 0;
-  for (let s = 0; s < N; s++) if (!WALLS.has(s) && !TERMINALS.has(s)) for (let a = 0; a < 4; a++) { sum += (qLearned[s][a] - qExact[s][a]) ** 2; count++; }
+  for (let s = 0; s < N; s++) if (isDecision(s)) for (const a of admissibleActions(s)) { sum += (qLearned[s][a] - qExact[s][a]) ** 2; count++; }
   return Math.sqrt(sum / count);
 }
 
@@ -467,7 +498,7 @@ function renderMetrics() {
   document.getElementById("metric-return").textContent = last.length ? (last.reduce((a,b)=>a+b,0)/last.length).toFixed(2) : "—";
   document.getElementById("metric-rmse").textContent = episodeCount ? rmse().toFixed(3) : "—";
   const covered = pairVisits.flat().filter(x => x > 0).length;
-  const validPairs = (N - WALLS.size - TERMINALS.size) * 4;
+  const validPairs = TOTAL_ADMISSIBLE_PAIRS;
   document.getElementById("metric-coverage").textContent = `${Math.round(covered / validPairs * 100)}%`;
 }
 
@@ -514,7 +545,7 @@ const formulas = {
     title: "Action-value function", formula: "Qᵖⁱ(s,a) = Eᵖⁱ[Gₜ | Sₜ=s, Aₜ=a]",
     definition: "The action value evaluates one specified first action in a state, followed by policy π afterwards.",
     symbols: [["Qᵖⁱ(s,a)","value of taking a in s"],["a","specified first action"],["π","policy followed afterwards"],["Gₜ","discounted future return"]],
-    example: "The four directional numbers in a cell answer four counterfactual questions: what if the first move is up, right, down, or left?",
+    example: "The directional numbers in a cell evaluate each admissible move a ∈ C(i); moving into walls or outside the grid is excluded.",
     finance: "Q(s,a) compares the long-run value of possible allocation decisions from the same current market and holdings state."
   },
   return: {
@@ -571,7 +602,7 @@ const MODE_TEXT = {
     eyebrow: "Q-learning", title: "State, action values, policy, and experience",
     copy: "The four panels display the same Q-learning process. Initial Q-values are small random numbers; subsequent values are updated from observed transitions.",
     policy: "One arrow shows arg max<sub>a</sub> Q(s,a)", valueHeading: "Greedy value estimate", value: "V̂<sub>g</sub>(s) = max<sub>a</sub> Q(s,a), derived from panel 03",
-    qHeading: "Action values Q(s,a)", q: "Four estimates for each accessible state",
+    qHeading: "Action values Q(s,a)", q: "One estimate per admissible action a ∈ C(i)",
     agentHeading: "Observed trajectory", agent: "Current state, transition, reward, and visited path"
   },
   bellman: {
@@ -579,7 +610,7 @@ const MODE_TEXT = {
     copy: "Here the agent is given p(s′,r | s,a). Starting from Q<sub>0</sub> = 0, each sweep applies the Bellman optimality backup to every state-action pair. No episodes, no exploration, no learning rate.",
     policy: "Best action under Q<sub>k</sub> · “·” no preference yet · outlined: changed in the last sweep, spreading back from the goal", valueHeading: "Value after k sweeps", value: "V<sub>k</sub>(s) = max<sub>a</sub> Q<sub>k</sub>(s,a), exact for the model, not an estimate",
     qHeading: "Action values Q<sub>k</sub>(s,a)", q: "Table after k sweeps; converges to Q*",
-    agentHeading: "Model p(s′, r | s, a)", agent: "The input Q-learning never sees. Board: the selected state's best action; table: all four. Click a cell to choose the state"
+    agentHeading: "Model p(s′, r | s, a)", agent: "The input Q-learning never sees. Board: the selected state's best action; table: all a ∈ C(s). Click a cell to choose the state"
   }
 };
 
@@ -618,13 +649,13 @@ function bellmanSteps(g) {
     ["3 · Continue", `Look up the best next-state value in Q${k}.`, "For each outcome, take max over a′ of the current estimates. A terminal state contributes no continuation.", br.map(b => `${stateName(b.next)}: ${b.cont.toFixed(3)}`).join(" · ")],
     ["4 · Targets", "Form a one-step target for each outcome.", "Immediate reward plus the discounted best continuation, exactly as in the TD target, but for every outcome.", br.map(b => `${b.reward.toFixed(2)} + ${settings.gamma.toFixed(2)} × ${b.cont.toFixed(3)} = ${b.target.toFixed(3)}`).join(" · "), br.map(b => `${stateName(b.next)}: ${b.target.toFixed(3)}`).join(" · ")],
     ["5 · Expectation", "Average the targets with the model probabilities.", "This expectation is what Q-learning cannot compute: it needs the probabilities, not just one observed outcome.", `Q${k1}(${sa}) = ${br.map(b => `${b.p.toFixed(2)} × ${b.target.toFixed(3)}`).join(" + ")} = ${g.backup.value.toFixed(3)}`, `Q${k1}(${sa}) = ${g.backup.value.toFixed(3)}`],
-    ["6 · Sweep", "Do the same for all 80 state-action pairs.", `Every new value is computed from Q${k} only, never from values already updated in this sweep. The largest change measures how far the sweep moved the table.`, `Δ${k1} = max |Q${k1} − Q${k}| = ${g.sweep.delta.toFixed(4)}`],
+    ["6 · Sweep", `Do the same for all ${TOTAL_ADMISSIBLE_PAIRS} admissible state-action pairs.`, `Every new value is computed from Q${k} only, never from values already updated in this sweep. The largest change measures how far the sweep moved the table.`, `Δ${k1} = max |Q${k1} − Q${k}| = ${g.sweep.delta.toFixed(4)}`],
     ["7 · Replace", `Q${k1} replaces Q${k}.`, "Repeating the sweep is the recursion. Because the backup is a γ-contraction, the changes shrink and the table converges to Q*.", `k = ${g.k + 1} · ${g.sweep.changes} policy changes`]
   ];
 }
 function beginGuidedStep() {
   const s = agentState, a = chooseAction(s), transition = sampleTransition(s, a);
-  const old = qLearned[s][a], nextBest = TERMINALS.has(transition.next) ? 0 : Math.max(...qLearned[transition.next]);
+  const old = qLearned[s][a], nextBest = TERMINALS.has(transition.next) ? 0 : maxAdmissibleQ(qLearned, transition.next);
   const target = transition.reward + settings.gamma * nextBest, td = target - old, updated = old + settings.alpha * td;
   guided = { kind: "qlearning", index: 0, s, a, transition, old, nextBest, target, td, updated };
   document.getElementById("guided-card").hidden = false;
@@ -741,7 +772,7 @@ document.getElementById("defaults").addEventListener("click", () => {
   document.getElementById(id).addEventListener("input", e => { clearEvaluation(); settings[id] = Number(e.target.value); document.getElementById(out).textContent = format(e.target.value); if (id === "gamma" || id === "slip") resetPlanning(); evaluateRandomPolicy(); computeExactQ(); renderAll(); });
 });
 
-initializeQLearned(); evaluateRandomPolicy(); computeExactQ(); renderAll(); updateReadout(START, 0, { reward: 0, next: START }); setView(0);
+resetPlanning(); initializeQLearned(); evaluateRandomPolicy(); computeExactQ(); renderAll(); updateReadout(START, 0, { reward: 0, next: START }); setView(0);
 if (location.hash === "#control-room") { dkPresent(false); setView(2); }
 addEventListener("hashchange", () => {
   if (location.hash === "#control-room") { dkPresent(false); setView(2); }
