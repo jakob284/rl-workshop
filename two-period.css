@@ -5,10 +5,10 @@
 .tp-table .tp-best {background:#e8f4ec;color:var(--mint-dark);font-weight:750}
 .tp-timeline {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 20px}
 .tp-timeline>div {padding:14px;border:1px solid var(--line);background:var(--white)}
-.tp-timeline small,.tp-timeline b,.tp-timeline span {display:block}
+.tp-timeline>div>small,.tp-timeline>div>b,.tp-timeline>div>span {display:block}
 .tp-timeline small {color:var(--mint-dark);font-weight:750}
 .tp-timeline b {margin:8px 0;font-size:1.16em}
-.tp-timeline span {color:var(--muted);font-size:.87em}
+.tp-timeline>div>span {color:var(--muted);font-size:.87em}
 .tp-slide .dk-math {font-size:23px;overflow-wrap:anywhere}
 .tp-slide .tp-table,.tp-slide .tp-timeline {font-size:18px}
 .tp-slide .tp-table th,.tp-slide .tp-table td {padding:10px 8px}
