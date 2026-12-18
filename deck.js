@@ -889,7 +889,8 @@ function dkRenderMath() {
       const term = rlWeek === WEEKS.length - 1;
       const ns = nextSig * 3 + aIdx;
       const oldQ = row[aIdx];
-      const nextMax = term ? 0 : Math.max(...rlQ[ns]);
+      // The last training week ends the data, not the investment: keep bootstrapping (truncation, not termination).
+      const nextMax = Math.max(...rlQ[ns]);
       const target = r + GAMMA * nextMax;
       const tdErr = target - oldQ;
       const newQ = oldQ + ALPHA * tdErr;
@@ -951,7 +952,7 @@ function dkRenderMath() {
       const modePill = L.explored
         ? `<span class="dk-cmp-pill warn">explore · 1 of 36 pairs</span>`
         : `<span class="dk-cmp-pill">greedy · 1 of 36 pairs</span>`;
-      const nextPart = L.term ? `0.0000 (end of pass)` : `0.90·${L.nextMax.toFixed(4)}`;
+      const nextPart = `0.90·${L.nextMax.toFixed(4)}${L.term ? " (end of data: still bootstrapped)" : ""}`;
       calc.innerHTML = `
         <div class="dk-cmp-calc-title"><span>Wk ${L.weekNum}/64: <b>s${L.s}</b> → ${WLAB[L.aIdx]} → <b>s${L.ns}</b> (AAPL ${fmtPct(L.mktRet)})</span>${modePill}</div>
         <div class="dk-cmp-lines">
