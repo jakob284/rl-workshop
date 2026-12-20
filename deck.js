@@ -93,7 +93,7 @@ DK_SLIDES.forEach((s, i) => {
 document.querySelectorAll(".dk-dots button, .dk-toc button").forEach(b => b.addEventListener("click", () => { dkShow(+b.dataset.i); dkMenu(false); }));
 document.querySelectorAll("[data-view-mode]").forEach(b => b.addEventListener("click", () => dkPresent(b.dataset.viewMode === "present")));
 document.querySelectorAll("[data-menu]").forEach(b => b.addEventListener("click", () => dkMenu(!dkMenuOpen())));
-// Switch between the two deck versions (index.html = A, index-b.html = B).
+// Switch between the three slide decks.
 document.querySelectorAll("[data-deck]").forEach(b => b.addEventListener("click", () => { if (!b.classList.contains("active")) location.href = b.dataset.deck + "#slides"; }));
 document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => { dkPresent(false); setView(+b.dataset.go); }));
 const dkFullscreen = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
@@ -291,12 +291,13 @@ const F_BEST = [0,1,2,3].map(i => [0,1,2].map(j => [0,50,100][F_Q[i*3+j].indexOf
 const F_VAL = [0,1,2,3].map(i => [0,1,2].map(j => Math.max(...F_Q[i*3+j])));
 document.querySelectorAll("[data-fboard]").forEach(el => {
   const kind = el.dataset.fboard;
+  const table = el.dataset.values ? JSON.parse(el.dataset.values) : F_Q;
   el.innerHTML = '<div class="lab">signals \\ holding</div>' + ["0%", "50%", "100%"].map(h => `<div class="lab">${h}</div>`).join("") +
     F_ROWS.map((r, i) => `<div class="lab">${r}</div>` + [0, 1, 2].map(j => {
       const pick = kind === "values" && i === 2 && j === 1 ? ' class="pick"' : "";
       const mark = kind === "marks" && JSON.parse(el.dataset.marks)[i * 3 + j];
       if (mark) return `<div class="mk-${mark[0]}"><span class="mk-l">${mark[1]}</span></div>`;
-      const q = F_Q[i * 3 + j], mx = Math.max(...q);
+      const q = table[i * 3 + j], mx = Math.max(...q);
       if (kind === "q" || kind === "qbest") return `<div class="fq">${q.map((v, k) => `<span${kind === "qbest" && v === mx ? ' class="qb"' : ""}>${["0%","50%","100%"][k]} ${v.toFixed(3)}</span>`).join("")}</div>`;
       const body = kind === "states" ? `s${i * 3 + j}` : kind === "policy" ? `→ ${F_BEST[i][j]}%` : kind === "values" ? F_VAL[i][j].toFixed(3) : "";
       return `<div${pick}>${body}</div>`;
@@ -863,7 +864,7 @@ function dkRenderMath() {
         <div class="dk-cmp-cands fin3">
           ${cands.map(c => {
             const isBest = Math.abs(c.val - bestVal) < 1e-9;
-            return `<div class="dk-cmp-cand${isBest ? " best" : ""}">w=${c.wLab.padStart(4," ")}: r̄ ${fmt4(c.rBar)} + 0.90·${c.ev.toFixed(4)} = ${fmt4(c.val)}</div>`;
+            return `<div class="dk-cmp-cand${isBest ? " best" : ""}">${document.querySelector("[data-review]") ? "a" : "w"}=${c.wLab.padStart(4," ")}: r̄ ${fmt4(c.rBar)} + 0.90·${c.ev.toFixed(4)} = ${fmt4(c.val)}</div>`;
           }).join("")}
         </div>
         <div class="dk-cmp-res">V<sub>${dpK}</sub>(s${dpSel}) = ${bestVal.toFixed(4)} &nbsp;(was ${dpPrevV[dpSel].toFixed(4)})</div>
@@ -947,7 +948,7 @@ function dkRenderMath() {
 
       const calc = document.getElementById("cmp-fin-rl-calc");
       if (!rlLast) {
-        calc.innerHTML = `<div class="dk-cmp-empty"><b>Q(s, w) = 0.0000</b> for all 36 state–action pairs. Pass starts at Week 1 in cash (<b>s0</b>).<br>Click <b>1 Week</b> to observe one real Apple week and update <b>only that single pair</b>.</div>`;
+        calc.innerHTML = `<div class="dk-cmp-empty"><b>Q(s, ${document.querySelector("[data-review]") ? "a" : "w"}) = 0.0000</b> for all 36 state–action pairs. Pass starts at Week 1 in cash (<b>s0</b>).<br>Click <b>1 Week</b> to observe one real Apple week and update <b>only that single pair</b>.</div>`;
         return;
       }
       const L = rlLast;
@@ -992,3 +993,15 @@ function dkRenderMath() {
 
 // After app.js has loaded (setView): render math, then open in slide view on the welcome slide.
 addEventListener("DOMContentLoaded", () => { dkRenderMath(); dkShow(0); dkPresent(location.hash !== "#control-room"); });
+
+// Deck B was exported with one page per build step. Open that exact step from C.
+if (document.querySelector('[data-deck="index-b.html"].active')) {
+  addEventListener("DOMContentLoaded", () => {
+    let page = Number(new URLSearchParams(location.search).get("originalPage"));
+    if (!Number.isInteger(page) || page < 1) return;
+    for (let i = 0; i <= DK_LAST; i++) {
+      if (page <= dkSteps(i)) return dkShow(i, page - 1);
+      page -= dkSteps(i);
+    }
+  });
+}

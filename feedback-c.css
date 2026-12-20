@@ -1,0 +1,20 @@
+.worked .dk-body {font-size:23px;line-height:1.42}
+.worked :is(h3,h4) {margin:16px 0 6px}
+.worked p {margin:12px 0 22px}
+.worked .dk-ex {font-size:21px}
+.worked .dk-formula {font-size:22px}
+.worked [data-tex-block] {font-size:18px}
+.worked .dk-board {margin:14px auto}
+.review-button {position:absolute;bottom:15px;left:45%;background:#b22332;color:white;border:0;border-radius:6px;padding:8px 15px;font:600 16px system-ui;cursor:pointer;z-index:5}
+.review-button:hover {background:#8c1020}
+#review {width:min(650px,92vw);max-height:85vh;padding:28px;border:none;border-radius:12px;color:var(--ink);font:17px/1.48 system-ui}
+#review::backdrop {background:#0b2028a8}
+#review h2 {margin:0 45px 12px 0;font-size:24px}
+#review p {margin:5px 0 17px}
+#review b {color:#006950}
+#review a {display:inline-block;margin-right:15px;color:#a61729;text-decoration:underline}
+#review button {float:right;border:none;font-size:24px;background:transparent;cursor:pointer}
+.dk-side [data-deck] {font-size:13px!important;padding:7px!important}
+
+[data-review="16"] .dk-acc-i {margin-top:5px;padding-top:4px}
+[data-review="16"] .dk-acc .dk-terms {line-height:1.2;margin-top:5px}
