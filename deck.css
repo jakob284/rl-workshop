@@ -1904,3 +1904,8 @@ body.present .dk-dots {
     background: #f4f2eb;
     color: var(--muted);
 }
+.dk-side .dk-switch:has([data-deck]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+}
